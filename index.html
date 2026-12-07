@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Neon Dash V9 - Warriors & 5-Zone BGM</title>
+  <title>Neon Dash V10 - Cyber Myanmar Warriors</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -143,7 +143,7 @@
       align-items: center;
       border-bottom: 1px solid #334155;
     }
-    .shop-title { font-size: 18px; font-weight: bold; color: #facc15; }
+    .shop-title { font-size: 17px; font-weight: bold; color: #facc15; }
     .shop-tabs { display: flex; background: #1e293b; padding: 0 12px 10px 12px; gap: 8px; }
     .tab-btn {
       flex: 1; padding: 8px; border-radius: 8px;
@@ -155,6 +155,16 @@
     .shop-item {
       background: #1e293b; border: 1px solid #334155; border-radius: 10px;
       padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .warrior-thumb {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      background: #090d16;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 2px;
+      flex-shrink: 0;
     }
     .item-info { flex: 1; }
     .item-name { font-size: 14px; font-weight: bold; color: #f8fafc; }
@@ -206,17 +216,17 @@
     </div>
   </div>
 
-  <div id="hint">Space / နှိပ်ပြီး ခုန်ပါ (၂ ဆင့်ခုန်ရ) | ⚔️ SHOP မှာ စစ်သည်မှ နတ်ဘုရားအထိ ဝယ်နိုင်ပြီ!</div>
+  <div id="hint">Space / နှိပ်ပြီး ခုန်ပါ (၂ ဆင့်ခုန်ရ) | ⚔️ SHOP မှာ မြန်မာ့သူရဲကောင်းမှ နတ်စစ်သူကြီးအထိ ရွေးဝယ်နိုင်ပြီ!</div>
 
   <div id="shop-modal">
     <div class="shop-card">
       <div class="shop-header">
-        <div class="shop-title">🛒 WARRIOR SHOP (<span id="shop-coins">0</span> 🪙)</div>
+        <div class="shop-title">🛒 သူရဲကောင်းဆိုင် (<span id="shop-coins">0</span> 🪙)</div>
         <button class="icon-btn" id="close-shop-btn">✖️ ပိတ်</button>
       </div>
       <div class="shop-tabs">
         <button class="tab-btn active" id="tab-upgrades">⬆️ Upgrades</button>
-        <button class="tab-btn" id="tab-shapes">⚔️ Warriors</button>
+        <button class="tab-btn" id="tab-shapes">⚔️ သူရဲကောင်းများ</button>
       </div>
       <div class="shop-body" id="shop-content"></div>
     </div>
@@ -247,7 +257,7 @@
     const reviveBtn = document.getElementById("revive-btn");
     const restartBtn = document.getElementById("restart-btn");
 
-    // --- 1. Core Configs ---
+    // --- 1. Core Configs & Myanmar Warriors Sprite Map ---
     const REVIVE_COSTS = [500, 1500, 3000];
     const MAX_SPEED = 13.5;
 
@@ -284,16 +294,24 @@
       }
     };
 
-    // Original Chibi Hooded Warriors (IDs kept compatible with V6-V8 saves!)
+    // IDs kept compatible with V6-V9 localStorage saves!
     const WARRIORS = [
-      { id: "cube",     name: "🧥 Hooded Runner",       cost: 0,      desc: "ခေါင်းစွပ်ဝတ်ရုံနဲ့ အခြေခံ Neon ပြေးသမား" },
-      { id: "triangle", name: "⚔️ Blade Striker",       cost: 1000,   desc: "Neon ဓားရှည်ကိုင်ထားတဲ့ ခေါင်းစွပ်စစ်သည်" },
-      { id: "diamond",  name: "🛡️ Aegis Knight",        cost: 3500,   desc: "ဓားရှည်နဲ့ Cyber ဒိုင်းကာအဝိုင်း တွဲကိုင်စစ်သည်" },
-      { id: "ninja",    name: "🥷 Shadow Assassin",     cost: 12000,  desc: "မျက်နှာဖုံးစည်း + ဓားမြှောင် + ကျောမှာမြားကျည်တောက်" },
-      { id: "star",     name: "⭐ Star Paladin",         cost: 30000,  desc: "ကြယ်တံဆိပ်သံချပ်ကာ + အလင်းဓားကြီး" },
-      { id: "crown",    name: "👑 Cyber King",          cost: 65000,  desc: "သရဖူ + ဝတ်ရုံရှည် + တော်ဝင်အလင်းလှံ" },
-      { id: "godcore",  name: "✨ Neon God (နတ်ဘုရား)", cost: 120000, desc: "အလင်းစက်ဝိုင်းလည် + အလင်းတောင်ပံ + နတ်လက်နက်" }
+      { id: "cube",     img: "runner.png",   name: "🏃 လုလင်ပျို",                  cost: 0,      desc: "ခေါင်းပေါင်းစလွင့်လွင့်နဲ့ အခြေခံ မြန်မာပြေးသမား" },
+      { id: "triangle", img: "blade.png",    name: "⚔️ ဓားသမား",                    cost: 1000,   desc: "မြန်မာ့ရိုးရာ ငှက်ကြီးတောင်ဓား ကိုင်ဆောင်စစ်သည်" },
+      { id: "diamond",  img: "knight.png",   name: "🛡️ လှံနှင့်ဒိုင်းစစ်သည်",       cost: 3500,   desc: "သံချပ်ကာ၊ လှံရှည်နဲ့ ကာဒိုင်းအဝိုင်း တွဲကိုင်သူရဲကောင်း" },
+      { id: "ninja",    img: "assassin.png", name: "🏹 ညဉ့်သူရဲ မြားသမား",          cost: 12000,  desc: "မျက်နှာဖုံးစည်း၊ လေးမြားကျည်တောက်နဲ့ လျှို့ဝှက်သူရဲ" },
+      { id: "star",     img: "paladin.png",  name: "⭐ စစ်သူကြီး",                   cost: 30000,  desc: "ရွှေရောင်မြန်မာ့စစ်ဝတ်တန်ဆာနဲ့ အလင်းဓားကြီးရှင်" },
+      { id: "crown",    img: "king.png",     name: "👑 ဧကရာဇ်မင်းမြတ်",             cost: 65000,  desc: "ရွှေမကိုဋ်သရဖူ၊ တော်ဝင်ဝတ်ရုံနဲ့ ရာဇလှံရှင်" },
+      { id: "godcore",  img: "god.png",      name: "✨ သိကြားမင်း / နတ်စစ်သူကြီး",  cost: 120000, desc: "ရွှေအလင်းစက်ဝိုင်း၊ နတ်တောင်ပံနဲ့ ဝရဇိန်လက်နက်ရှင်" }
     ];
+
+    // Preload all 7 PNG Sprites
+    const warriorSprites = {};
+    WARRIORS.forEach(w => {
+      const img = new Image();
+      img.src = w.img;
+      warriorSprites[w.id] = img;
+    });
 
     const COLOR_TIERS = [
       { threshold: 0,      name: "NEON CYAN",  color: "#38bdf8" },
@@ -319,29 +337,28 @@
     let audioCtx = null, isMuted = false;
     let bgmStep = 0, bgmTimer = 0;
 
-    // ဇုန် ၅ ခုလုံးအတွက် သီးသန့် သီချင်း ၅ ပုဒ်
     const ZONE_TRACKS = [
-      { // 0: Cyber City (Upbeat Synthwave - A Minor)
+      { // 0: Cyber City
         bass: [110, 110, 130.8, 110, 87.3, 87.3, 98, 130.8],
         lead: [440, 0, 523.3, 659.3, 587.3, 0, 523.3, 392, 440, 0, 659.3, 784, 659.3, 523.3, 440, 0],
         bType: "sawtooth", lType: "triangle", kickEvery: 4
       },
-      { // 1: Sunset / Pyramid Peaks (Exotic Phrygian Dominant - D)
+      { // 1: Sunset Peaks
         bass: [146.8, 146.8, 155.6, 146.8, 110, 146.8, 155.6, 185],
         lead: [587.3, 622.3, 740, 622.3, 587.3, 0, 440, 587.3, 740, 784, 880, 740, 622.3, 587.3, 0, 440],
         bType: "triangle", lType: "sine", kickEvery: 2
       },
-      { // 2: Toxic Matrix (Acid Techno Hacker Pulse - E Minor)
+      { // 2: Toxic Matrix
         bass: [82.4, 164.8, 82.4, 123.5, 98, 164.8, 110, 82.4],
         lead: [659.3, 0, 659.3, 784, 0, 987.8, 659.3, 0, 587.3, 659.3, 0, 493.9, 659.3, 784, 0, 587.3],
         bType: "square", lType: "square", kickEvery: 4
       },
-      { // 3: Crimson Core (Heavy Dark Industrial Boss Riff)
+      { // 3: Crimson Core
         bass: [73.4, 73.4, 87.3, 73.4, 65.4, 65.4, 98, 87.3],
         lead: [293.7, 0, 349.2, 293.7, 440, 0, 415.3, 349.2, 293.7, 293.7, 0, 261.6, 349.2, 0, 329.6, 0],
         bType: "sawtooth", lType: "sawtooth", kickEvery: 2
       },
-      { // 4: Space Warp (Fast Cosmic Trance Arpeggio)
+      { // 4: Space Warp
         bass: [130.8, 196, 130.8, 220, 174.6, 261.6, 196, 246.9],
         lead: [523.3, 659.3, 784, 1046.5, 784, 659.3, 587.3, 740, 880, 1174.7, 880, 740, 659.3, 784, 987.8, 1318.5],
         bType: "sine", lType: "triangle", kickEvery: 4
@@ -367,7 +384,6 @@
         const now = audioCtx.currentTime;
         const tr = ZONE_TRACKS[currentZone % ZONE_TRACKS.length];
 
-        // Kick / Beat Drum
         if (bgmStep % tr.kickEvery === 0) {
           const kOsc = audioCtx.createOscillator(), kGain = audioCtx.createGain();
           kOsc.type = "sine";
@@ -379,7 +395,6 @@
           kOsc.start(now); kOsc.stop(now + 0.1);
         }
 
-        // Bassline
         const bassFreq = tr.bass[bgmStep % tr.bass.length];
         const bOsc = audioCtx.createOscillator(), bGain = audioCtx.createGain();
         bOsc.type = tr.bType;
@@ -389,7 +404,6 @@
         bOsc.connect(bGain); bGain.connect(audioCtx.destination);
         bOsc.start(now); bOsc.stop(now + 0.14);
 
-        // Melody Lead
         const leadFreq = tr.lead[bgmStep % tr.lead.length];
         if (leadFreq > 0) {
           const lOsc = audioCtx.createOscillator(), lGain = audioCtx.createGain();
@@ -492,9 +506,10 @@
     }));
 
     const player = {
-      x: 70, y: GROUND_Y - 42, w: 36, h: 42,
+      x: 70, y: GROUND_Y - 46, w: 38, h: 46,
       dy: 0, gravity: 0.65, jumpPower: -12,
       jumpsLeft: 2, flipAngle: 0, isFlipping: false, onSurface: true, runCycle: 0,
+      landSquash: 0,
       shieldCount: 0, magnetTimer: 0, invincibleTimer: 0,
       color: COLOR_TIERS[0].color
     };
@@ -544,7 +559,7 @@
       zoneBadgeEl.style.color = z.color;
     }
 
-    // --- 4. Shop UI ---
+    // --- 4. Shop UI with Sprite Thumbnails ---
     function renderShop() {
       shopCoinsEl.innerText = totalCoins.toLocaleString();
       tabUpgrades.classList.toggle("active", activeShopTab === "upgrades");
@@ -583,7 +598,12 @@
           const owned = shapeData.owned.includes(w.id), equipped = shapeData.equipped === w.id;
           const row = document.createElement("div");
           row.className = "shop-item";
-          row.innerHTML = `<div class="item-info"><div class="item-name">${w.name}</div><div class="item-desc">${w.desc}</div></div>`;
+          row.innerHTML = `
+            <img src="${w.img}" alt="${w.name}" class="warrior-thumb" onerror="this.style.display='none'">
+            <div class="item-info">
+              <div class="item-name">${w.name}</div>
+              <div class="item-desc">${w.desc}</div>
+            </div>`;
           const btn = document.createElement("button");
           btn.className = "action-btn";
           if (equipped) { btn.innerText = "✓ သုံးနေ"; btn.classList.add("equipped"); btn.disabled = true; }
@@ -668,7 +688,7 @@
       initAudio(); totalCoins -= cost; revivesUsed++; updateCoinsUI();
       lives = 1; updateHeartsUI();
       player.y = GROUND_Y - player.h; player.dy = 0; player.jumpsLeft = 2;
-      player.flipAngle = 0; player.isFlipping = false;
+      player.flipAngle = 0; player.isFlipping = false; player.landSquash = 0;
       player.invincibleTimer = 120; obstacles = [];
       gameOver = false; gameOverOverlay.classList.remove("show");
       playSound("revive");
@@ -679,7 +699,7 @@
     function resetGame() {
       gameOverOverlay.classList.remove("show"); shopModal.classList.remove("show"); isShopOpen = false;
       player.y = GROUND_Y - player.h; player.dy = 0; player.jumpsLeft = 2;
-      player.flipAngle = 0; player.isFlipping = false; player.onSurface = true;
+      player.flipAngle = 0; player.isFlipping = false; player.onSurface = true; player.landSquash = 0;
       player.shieldCount = upgrades.shield >= 1 ? 1 : 0;
       player.magnetTimer = 0; player.invincibleTimer = 0;
       lives = START_LIVES; revivesUsed = 0;
@@ -703,7 +723,7 @@
       if (gameOver) return;
       if (player.jumpsLeft > 0) {
         if (player.jumpsLeft === 1) { player.isFlipping = true; player.flipAngle = 0; }
-        player.dy = player.jumpPower; player.jumpsLeft--; player.onSurface = false;
+        player.dy = player.jumpPower; player.jumpsLeft--; player.onSurface = false; player.landSquash = 0;
         playSound("jump");
         spawnParticles(player.x + player.w / 2, player.y + player.h, isRainbowMode ? "RAINBOW" : player.color, 6);
       }
@@ -721,187 +741,98 @@
       updateColorTier(true); updateZone(true);
     }
 
-    // --- 6. Original Chibi Hooded Warriors Renderer (7 Skins up to Neon God) ---
-    function drawWarrior(skinId, fillStyle, glowColor, cycle, isJumping, isTrail) {
-      const bob = isJumping ? 0 : Math.abs(Math.sin(cycle)) * -2.5;
-      const legSwing = isJumping ? 0.5 : Math.sin(cycle) * 0.7;
-      const capeWave = Math.sin(Date.now() / 85) * 4;
+    // --- 6. 2D PNG Sprite Renderer & Procedural Animation ---
+    function drawWarriorSprite(skinId, glowColor, cycle, isJumping, isTrail, trailAlpha = 1) {
+      const img = warriorSprites[skinId];
+      const isReady = img && img.complete && img.naturalWidth > 0;
 
-      if (isTrail) {
+      if (!isReady) {
+        // Fallback while PNG is loading
         ctx.fillStyle = glowColor;
+        ctx.globalAlpha = isTrail ? trailAlpha : 1;
         ctx.beginPath();
-        ctx.arc(0, -6 + bob, 13, 0, Math.PI * 2);
-        ctx.fillRect(-9, 2 + bob, 18, 16);
+        ctx.roundRect(-16, -20, 32, 40, 8);
         ctx.fill();
+        ctx.globalAlpha = 1;
         return;
       }
 
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = glowColor;
+      const isGod = skinId === "godcore";
+      const isRoyal = skinId === "king" || skinId === "crown" || skinId === "paladin" || skinId === "star";
+      const drawSize = isGod ? 78 : (isRoyal ? 72 : 66);
 
-      // 1. Back Accessories (God Halo/Wings, Assassin Quiver, King Long Cape)
-      if (skinId === "godcore") {
-        // Rotating Divine Halo
+      let bobY = 0;
+      let tilt = 0;
+      let scaleX = 1;
+      let scaleY = 1;
+
+      if (!isTrail) {
+        if (isGod) {
+          // Floating celestial glide
+          bobY = Math.sin(Date.now() / 130) * 5 - 8;
+          tilt = isJumping ? Math.max(-0.2, Math.min(0.2, player.dy * 0.018)) : 0.06;
+        } else if (isJumping) {
+          tilt = Math.max(-0.24, Math.min(0.24, player.dy * 0.02));
+          scaleX = 0.94;
+          scaleY = 1.07;
+        } else {
+          // Lively running bob + lean
+          bobY = -Math.abs(Math.sin(cycle)) * 6;
+          tilt = 0.04 + Math.sin(cycle) * 0.07;
+          scaleX = 1 + Math.sin(cycle * 2) * 0.035;
+          scaleY = 1 - Math.sin(cycle * 2) * 0.035;
+        }
+
+        // Juicy landing squash
+        if (player.landSquash > 0 && !isGod) {
+          const sq = player.landSquash / 8;
+          scaleX += 0.16 * sq;
+          scaleY -= 0.14 * sq;
+          bobY += 3 * sq;
+        }
+      }
+
+      // Ground contact shadow when running on floor
+      if (!isTrail && !isJumping) {
         ctx.save();
-        ctx.translate(-2, -6 + bob);
-        ctx.rotate(Date.now() / 320);
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 2.2;
-        ctx.setLineDash([7, 5]);
-        ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        const shadowW = isGod ? 16 : 20 - Math.abs(bobY) * 0.8;
+        ctx.beginPath();
+        ctx.ellipse(0, player.h / 2 - 1, Math.max(8, shadowW), 4, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
-        // Floating Light Wings
-        const wFlap = Math.sin(Date.now() / 110) * 5;
-        ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-        ctx.beginPath();
-        ctx.moveTo(-6, -2 + bob); ctx.lineTo(-24, -14 + wFlap); ctx.lineTo(-16, 4 + bob);
-        ctx.closePath(); ctx.fill();
-      } else if (skinId === "ninja") {
-        // Arrow Quiver on back
-        ctx.fillStyle = "#78350f";
-        ctx.fillRect(-13, -10 + bob, 5, 14);
-        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-12, -10 + bob); ctx.lineTo(-15, -17 + bob);
-        ctx.moveTo(-9, -10 + bob); ctx.lineTo(-11, -17 + bob);
-        ctx.stroke();
       }
 
-      // Flowing Cape / Scarf behind body
-      const capeLen = skinId === "crown" || skinId === "godcore" ? 24 : 17;
-      ctx.fillStyle = fillStyle;
-      ctx.beginPath();
-      ctx.moveTo(-6, -2 + bob);
-      ctx.quadraticCurveTo(-14, 3 + capeWave, -capeLen, 10 + capeWave);
-      ctx.lineTo(-capeLen + 3, 15 + capeWave);
-      ctx.lineTo(-4, 9 + bob);
-      ctx.closePath();
-      ctx.fill();
+      ctx.save();
+      const yAnchorOffset = isGod ? -6 : (isRoyal ? -5 : -3);
+      ctx.translate(0, bobY + yAnchorOffset);
+      if (!player.isFlipping && !isTrail) ctx.rotate(tilt);
+      ctx.scale(scaleX, scaleY);
 
-      // 2. Animated Running Legs
-      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 5; ctx.lineCap = "round";
-      // Back leg
-      ctx.beginPath();
-      ctx.moveTo(-3, 10 + bob);
-      ctx.lineTo(-3 - Math.sin(legSwing) * 8, 19);
-      ctx.stroke();
-      ctx.strokeStyle = fillStyle; ctx.lineWidth = 3;
-      ctx.stroke();
-
-      // Front leg
-      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(4, 10 + bob);
-      ctx.lineTo(4 + Math.sin(legSwing) * 8, 19);
-      ctx.stroke();
-      ctx.strokeStyle = fillStyle; ctx.lineWidth = 3;
-      ctx.stroke();
-
-      // 3. Chibi Robe / Armor Torso
-      ctx.fillStyle = fillStyle;
-      ctx.beginPath();
-      ctx.moveTo(-9, 1 + bob); ctx.lineTo(9, 1 + bob);
-      ctx.lineTo(11, 13 + bob); ctx.lineTo(-11, 13 + bob);
-      ctx.closePath(); ctx.fill();
-      // Belt
-      ctx.fillStyle = "#090d16";
-      ctx.fillRect(-10, 7 + bob, 20, 3);
-      ctx.fillStyle = "#facc15";
-      ctx.fillRect(-2, 6.5 + bob, 4, 4);
-
-      if (skinId === "star") {
-        // Star Emblem on chest
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath(); ctx.arc(0, 4 + bob, 3, 0, Math.PI * 2); ctx.fill();
+      if (isTrail) {
+        ctx.globalAlpha = trailAlpha;
+      } else {
+        ctx.shadowBlur = isRainbowMode ? 18 : 12;
+        ctx.shadowColor = glowColor;
       }
 
-      // 4. Pointed Chibi Hood & Glowing Eyes
-      ctx.fillStyle = fillStyle;
-      ctx.beginPath();
-      ctx.moveTo(-13, 2 + bob);
-      ctx.quadraticCurveTo(-15, -16 + bob, -1, -20 + bob); // Pointed hood tip
-      ctx.quadraticCurveTo(13, -15 + bob, 12, 2 + bob);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.65)"; ctx.lineWidth = 1.5; ctx.stroke();
-
-      // Dark Shadow Face inside hood
-      ctx.fillStyle = "#070b14";
-      ctx.beginPath();
-      ctx.ellipse(2, -6 + bob, 8.5, 6.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Ninja Mask or Glowing Eyes
-      if (skinId === "ninja") {
-        ctx.fillStyle = "#ef4444";
-        ctx.fillRect(-5, -4 + bob, 14, 4);
-      }
-      ctx.fillStyle = "#ffffff";
-      ctx.shadowBlur = 8; ctx.shadowColor = "#ffffff";
-      ctx.beginPath();
-      ctx.ellipse(0, -7 + bob, 2, 2.8, 0, 0, Math.PI * 2);
-      ctx.ellipse(6, -7 + bob, 2, 2.8, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Crown on top for Cyber King
-      if (skinId === "crown") {
-        ctx.fillStyle = "#facc15"; ctx.shadowColor = "#facc15";
-        ctx.beginPath();
-        ctx.moveTo(-7, -17 + bob); ctx.lineTo(-7, -24 + bob); ctx.lineTo(-3, -20 + bob);
-        ctx.lineTo(0, -26 + bob); ctx.lineTo(3, -20 + bob); ctx.lineTo(7, -24 + bob); ctx.lineTo(7, -17 + bob);
-        ctx.closePath(); ctx.fill();
-      }
-
-      // 5. Front Weapons / Shields
-      ctx.shadowBlur = 10;
-      if (skinId === "triangle" || skinId === "diamond" || skinId === "star") {
-        // Glowing Neon Sword
-        const swordLen = skinId === "star" ? 24 : 18;
-        ctx.strokeStyle = skinId === "star" ? "#fde047" : "#38bdf8";
-        ctx.shadowColor = ctx.strokeStyle;
-        ctx.lineWidth = skinId === "star" ? 4 : 3;
-        ctx.beginPath();
-        ctx.moveTo(8, 7 + bob); ctx.lineTo(8 + swordLen, -3 + bob);
-        ctx.stroke();
-        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.2; ctx.stroke();
-      }
-      if (skinId === "diamond") {
-        // Round Cyber Shield
-        ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(9, 8 + bob, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(9, 8 + bob, 2.5, 0, Math.PI * 2); ctx.fill();
-      }
-      if (skinId === "ninja") {
-        // Dual Daggers
-        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.moveTo(8, 7 + bob); ctx.lineTo(20, 3 + bob); ctx.stroke();
-      }
-      if (skinId === "crown" || skinId === "godcore") {
-        // Royal Energy Spear / Celestial Staff
-        ctx.strokeStyle = "#fde047"; ctx.shadowColor = "#fde047"; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(-4, 12 + bob); ctx.lineTo(26, -6 + bob); ctx.stroke();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath(); ctx.arc(26, -6 + bob, 3.5, 0, Math.PI * 2); ctx.fill();
-      }
+      ctx.drawImage(img, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+      ctx.restore();
       ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
     }
 
-    // --- 7. Animated Pickups (Clearly Distinct from Enemies!) ---
+    // --- 7. Animated Pickups ---
     function drawMedkitHeart(x, y, size) {
       const bob = Math.sin(Date.now() / 160 + x) * 3;
       const pulse = 1 + Math.sin(Date.now() / 120) * 0.08;
       ctx.save();
       ctx.translate(x, y + size / 2 + bob);
       ctx.scale(pulse, pulse);
-      // Crisp White Medkit Box (ဆူးချွန်အနီနဲ့ လုံးဝမမှားတော့ဘူး)
       ctx.fillStyle = "#ffffff";
       ctx.shadowBlur = 14; ctx.shadowColor = "#fb7185";
-      ctx.beginPath();
-      ctx.roundRect(-12, -12, 24, 24, 6);
-      ctx.fill();
+      ctx.beginPath(); ctx.roundRect(-12, -12, 24, 24, 6); ctx.fill();
       ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 2; ctx.stroke();
-      // Red Heart inside
       ctx.shadowBlur = 0;
       ctx.fillStyle = "#e11d48";
       ctx.beginPath();
@@ -920,18 +851,15 @@
       ctx.translate(x, y + bob);
       ctx.rotate(Math.sin(Date.now() / 200) * 0.18);
       ctx.shadowBlur = 14; ctx.shadowColor = "#38bdf8";
-      // Classic U-Shaped Magnet
       ctx.strokeStyle = "#0ea5e9"; ctx.lineWidth = 6; ctx.lineCap = "butt";
       ctx.beginPath();
       ctx.arc(0, 2, 9, Math.PI, 0, false);
       ctx.lineTo(9, 10);
       ctx.moveTo(-9, 2); ctx.lineTo(-9, 10);
       ctx.stroke();
-      // Metallic Silver Tips
       ctx.fillStyle = "#f8fafc";
       ctx.fillRect(-12, 6, 6, 5);
       ctx.fillRect(6, 6, 6, 5);
-      // Electric spark between tips
       ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(-5, 9); ctx.lineTo(0, 12); ctx.lineTo(5, 9); ctx.stroke();
       ctx.restore();
@@ -942,7 +870,6 @@
       ctx.save();
       ctx.translate(x, y + bob);
       ctx.shadowBlur = 14; ctx.shadowColor = "#4ade80";
-      // Heraldic Shield Emblem
       ctx.fillStyle = "#22c55e";
       ctx.beginPath();
       ctx.moveTo(0, -12); ctx.lineTo(11, -7); ctx.lineTo(10, 3);
@@ -951,7 +878,6 @@
       ctx.lineTo(-11, -7); ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
-      // Inner Cross
       ctx.strokeStyle = "#dcfce7"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, 6); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.stroke();
       ctx.restore();
@@ -964,17 +890,16 @@
       gridOffset = (gridOffset + speed) % 40;
       if (shakeTimer > 0) shakeTimer--;
       if (player.invincibleTimer > 0) player.invincibleTimer--;
+      if (player.landSquash > 0) player.landSquash--;
       if (player.magnetTimer > 0) {
         player.magnetTimer--;
         if (player.magnetTimer % 15 === 0 || player.magnetTimer === 0) updateStatusPills();
       }
 
-      // 5-Zone BGM Scheduler
       const beatInterval = Math.max(7, Math.floor(13 - (speed - 6) * 0.65));
       bgmTimer++;
       if (bgmTimer >= beatInterval) { bgmTimer = 0; playBgmStep(); }
 
-      // Background Parallax
       const starMult = currentZone === 4 ? 2.5 : 1;
       stars.forEach(s => {
         s.x -= speed * s.speedFactor * starMult;
@@ -1000,15 +925,16 @@
       if (frame % 260 === 0 && speed < MAX_SPEED) speed = Math.min(MAX_SPEED, speed + 0.45);
       if (frame % 6 === 0) addScore(1);
 
-      if (frame % 2 === 0) {
-        trails.push({ x: player.x, y: player.y, alpha: 0.3, color: getActiveColor(), shape: shapeData.equipped });
+      if (frame % 3 === 0) {
+        trails.push({ x: player.x, y: player.y, alpha: 0.26, color: getActiveColor(), shape: shapeData.equipped, flip: player.flipAngle });
       }
       for (let i = trails.length - 1; i >= 0; i--) {
-        trails[i].x -= speed * 0.6; trails[i].alpha -= 0.05;
+        trails[i].x -= speed * 0.65; trails[i].alpha -= 0.045;
         if (trails[i].alpha <= 0) trails.splice(i, 1);
       }
 
       // Player Physics
+      const wasOnSurface = player.onSurface;
       const prevBottom = player.y + player.h;
       player.dy += player.gravity;
       player.y += player.dy;
@@ -1031,8 +957,12 @@
         player.isFlipping = false; player.flipAngle = 0; player.onSurface = true;
       }
 
+      if (!wasOnSurface && player.onSurface) {
+        player.landSquash = 8;
+      }
+
       if (player.onSurface) {
-        player.runCycle += speed * 0.055;
+        player.runCycle += speed * 0.06;
       } else if (player.isFlipping) {
         player.flipAngle += 0.28;
         if (player.flipAngle >= Math.PI * 2) { player.flipAngle = 0; player.isFlipping = false; }
@@ -1110,7 +1040,7 @@
           obs.x -= speed;
         }
 
-        const pad = obs.type === "spike" ? 6 : 4;
+        const pad = obs.type === "spike" ? 7 : 5;
         if (
           player.x + pad < obs.x + obs.w - pad && player.x + player.w - pad > obs.x + pad &&
           player.y + pad < obs.y + obs.h - pad && player.y + player.h - pad > obs.y + pad
@@ -1144,7 +1074,7 @@
         let c = coins[i]; c.x -= speed;
         const dx = px - c.x, dy = py - c.y, dist = Math.hypot(dx, dy);
         if (player.magnetTimer > 0 && dist < magRadius && dist > 1) { c.x += (dx / dist) * 9.5; c.y += (dy / dist) * 9.5; }
-        if (dist < player.w / 2 + c.r + 4) {
+        if (dist < player.w / 2 + c.r + 6) {
           addScore(25); totalCoins += coinGain; updateCoinsUI(); playSound("coin");
           spawnFloatingText(c.x, c.y - 10, `+${coinGain} 🪙`, "#fde047");
           spawnParticles(c.x, c.y, "#facc15", 10);
@@ -1155,7 +1085,7 @@
 
       for (let i = shields.length - 1; i >= 0; i--) {
         let s = shields[i]; s.x -= speed;
-        if (Math.hypot(px - s.x, py - s.y) < player.w / 2 + s.r) {
+        if (Math.hypot(px - s.x, py - s.y) < player.w / 2 + s.r + 4) {
           if (player.shieldCount < maxShields) player.shieldCount++;
           updateStatusPills(); playSound("shield");
           spawnFloatingText(s.x, s.y - 10, `🛡️ SHIELD x${player.shieldCount}!`, "#4ade80");
@@ -1167,7 +1097,7 @@
 
       for (let i = magnetPickups.length - 1; i >= 0; i--) {
         let m = magnetPickups[i]; m.x -= speed;
-        if (Math.hypot(px - m.x, py - m.y) < player.w / 2 + m.r) {
+        if (Math.hypot(px - m.x, py - m.y) < player.w / 2 + m.r + 4) {
           const secs = UPGRADE_CFG.magnet.durations[upgrades.magnet];
           player.magnetTimer = secs * 60; updateStatusPills(); playSound("magnet");
           spawnFloatingText(m.x, m.y - 10, `🧲 MAGNET ${secs}s!`, "#38bdf8");
@@ -1179,7 +1109,7 @@
 
       for (let i = heartPickups.length - 1; i >= 0; i--) {
         let h = heartPickups[i]; h.x -= speed;
-        if (Math.hypot(px - h.x, py - (h.y + h.size / 2)) < player.w / 2 + h.size / 2) {
+        if (Math.hypot(px - h.x, py - (h.y + h.size / 2)) < player.w / 2 + h.size / 2 + 4) {
           playSound("heart");
           if (lives < MAX_LIVES) { lives++; updateHeartsUI(); spawnFloatingText(h.x, h.y - 8, "+1 ❤️", "#fb7185"); }
           else spawnFloatingText(h.x, h.y - 8, "MAX ❤️", "#f8fafc");
@@ -1251,10 +1181,9 @@
       }
     }
 
-    // --- 10. Animated & Detailed Hazard Enemies ---
+    // --- 10. Animated Hazard Enemies ---
     function drawObstacle(obs) {
       if (obs.type === "spike") {
-        // Dark metallic base + Pulsing Crimson Plasma Spikes
         const sw = obs.w / obs.count;
         const pulse = 10 + Math.sin(Date.now() / 80) * 5;
         ctx.fillStyle = "#1e293b";
@@ -1268,7 +1197,6 @@
           ctx.lineTo(sx + sw / 2, obs.y);
           ctx.lineTo(sx + sw - 1, obs.y + obs.h - 5);
           ctx.closePath(); ctx.fill();
-          // Glowing crimson core edge
           ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2; ctx.stroke();
           ctx.fillStyle = "#fca5a5";
           ctx.beginPath();
@@ -1278,7 +1206,6 @@
           ctx.closePath(); ctx.fill();
         }
       } else if (obs.type === "saw") {
-        // Metallic Razor Sawblade with Glowing Orange/Red Teeth
         const cx = obs.x + obs.w / 2, cy = obs.y + obs.h / 2, r = obs.w / 2;
         ctx.save(); ctx.translate(cx, cy); ctx.rotate(obs.rot);
         ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2;
@@ -1292,33 +1219,26 @@
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Glowing red core hub
         ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#090d16"; ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       } else if (obs.type === "drone") {
-        // Hunter Cyber Drone with Red Scanner Cone & Thruster
         const cx = obs.x + obs.w / 2, cy = obs.y + obs.h / 2;
-        // Red scanner beam cone in front
         ctx.fillStyle = "rgba(239, 68, 68, 0.22)";
         ctx.beginPath();
         ctx.moveTo(obs.x + 4, cy);
         ctx.lineTo(obs.x - 36, cy - 14);
         ctx.lineTo(obs.x - 36, cy + 14);
         ctx.closePath(); ctx.fill();
-        // Metallic body
         ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2;
         ctx.shadowBlur = 12; ctx.shadowColor = "#ef4444";
         ctx.beginPath(); ctx.ellipse(cx, cy, obs.w / 2, obs.h / 2 - 1, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Glowing angry eye
         ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(cx - 9, cy, 4.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(cx - 10, cy - 1, 1.5, 0, Math.PI * 2); ctx.fill();
-        // Spinning top rotor
         const rw = 10 + Math.sin(Date.now() / 25) * 8;
         ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(cx - rw, cy - 12); ctx.lineTo(cx + rw, cy - 12); ctx.stroke();
       } else if (obs.type === "laser") {
-        // High-Voltage Plasma Laser Gate
         ctx.fillStyle = "#334155";
         ctx.fillRect(obs.x, obs.y + obs.h - 10, obs.w, 10);
         ctx.fillRect(obs.x + 2, obs.y, obs.w - 4, 8);
@@ -1327,7 +1247,6 @@
         ctx.fillRect(obs.x + 5, obs.y + 7, obs.w - 10, obs.h - 16);
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(obs.x + 8, obs.y + 7, obs.w - 16, obs.h - 16);
-        // Crackling energy zig-zag
         ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(obs.x + obs.w / 2, obs.y + 8);
@@ -1375,40 +1294,39 @@
         ctx.beginPath(); ctx.moveTo(jp.x + 12, jp.y + 8); ctx.lineTo(jp.x + 21, jp.y + 3); ctx.lineTo(jp.x + 30, jp.y + 8); ctx.stroke();
       });
 
-      // Trails
+      // Sprite Trails
       trails.forEach(t => {
-        ctx.save(); ctx.translate(t.x + player.w / 2, t.y + player.h / 2);
-        ctx.globalAlpha = t.alpha;
-        drawWarrior(t.shape, t.color, t.color, player.runCycle, !player.onSurface, true);
+        ctx.save();
+        ctx.translate(t.x + player.w / 2, t.y + player.h / 2);
+        if (t.flip) ctx.rotate(t.flip);
+        drawWarriorSprite(t.shape, t.color, player.runCycle, !player.onSurface, true, t.alpha);
         ctx.restore();
       });
-      ctx.globalAlpha = 1;
 
       const px = player.x + player.w / 2, py = player.y + player.h / 2;
       if (player.magnetTimer > 0) {
         ctx.strokeStyle = "rgba(56, 189, 248, 0.45)"; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
-        ctx.beginPath(); ctx.arc(px, py, 34 + Math.sin(Date.now() / 100) * 3, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(px, py, 38 + Math.sin(Date.now() / 100) * 3, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
       }
 
-      // Animated Chibi Warrior Player
+      // Animated 2D Myanmar Warrior Sprite
       const showPlayer = player.invincibleTimer === 0 || Math.floor(player.invincibleTimer / 5) % 2 === 0;
       if (showPlayer) {
-        ctx.save(); ctx.translate(px, py); ctx.rotate(player.flipAngle);
-        let fillStyle = player.color;
-        if (isRainbowMode) {
-          const grad = ctx.createLinearGradient(-16, -20, 16, 20);
-          grad.addColorStop(0, getRainbowColor(0)); grad.addColorStop(0.5, getRainbowColor(120)); grad.addColorStop(1, getRainbowColor(240));
-          fillStyle = grad;
-        }
-        drawWarrior(shapeData.equipped, fillStyle, activeColor, player.runCycle, !player.onSurface, false);
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(player.flipAngle);
+        drawWarriorSprite(shapeData.equipped, activeColor, player.runCycle, !player.onSurface, false, 1);
         ctx.restore();
       }
 
       if (player.shieldCount > 0) {
         ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3; ctx.shadowBlur = 12; ctx.shadowColor = "#4ade80";
-        ctx.beginPath(); ctx.arc(px, py, 28, 0, Math.PI * 2); ctx.stroke();
-        if (player.shieldCount >= 2) { ctx.strokeStyle = "#86efac"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, 34, 0, Math.PI * 2); ctx.stroke(); }
+        ctx.beginPath(); ctx.arc(px, py - 2, 34, 0, Math.PI * 2); ctx.stroke();
+        if (player.shieldCount >= 2) {
+          ctx.strokeStyle = "#86efac"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(px, py - 2, 40, 0, Math.PI * 2); ctx.stroke();
+        }
         ctx.shadowBlur = 0;
       }
 
@@ -1438,10 +1356,12 @@
 
       if (!gameRunning && !isShopOpen) {
         ctx.fillStyle = "rgba(9, 13, 22, 0.72)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#ffffff"; ctx.font = "bold 30px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("NEON DASH V9", canvas.width / 2, 128);
-        ctx.font = "17px sans-serif"; ctx.fillStyle = activeColor;
-        ctx.fillText("စတင်ရန် Space (သို့) မျက်နှာပြင်ကို နှိပ်ပါ", canvas.width / 2, 172);
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 28px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("NEON DASH V10", canvas.width / 2, 120);
+        ctx.font = "bold 15px sans-serif"; ctx.fillStyle = "#facc15";
+        ctx.fillText("CYBER-MYANMAR WARRIORS EDITION", canvas.width / 2, 148);
+        ctx.font = "16px sans-serif"; ctx.fillStyle = activeColor;
+        ctx.fillText("စတင်ရန် Space (သို့) မျက်နှာပြင်ကို နှိပ်ပါ", canvas.width / 2, 184);
       }
 
       ctx.restore();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Neon Dash V5 - Upgrade Shop</title>
+  <title>Neon Dash V6 - Upgrades & Shapes</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -25,31 +25,32 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 10px;
+      padding: 5px 8px;
+      gap: 6px;
     }
-    #hud { font-size: 15px; font-weight: bold; }
-    .hud-group { display: flex; align-items: center; gap: 10px; }
+    #hud { font-size: 14px; font-weight: bold; }
+    .hud-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .score-val { color: #38bdf8; }
     .high-val { color: #facc15; }
     .coin-val { color: #fde047; }
-    #hearts-display { font-size: 16px; letter-spacing: 2px; }
+    #hearts-display { font-size: 15px; letter-spacing: 2px; }
     .heart-empty { opacity: 0.22; filter: grayscale(100%); }
     #tier-badge {
-      font-size: 12px;
-      padding: 3px 10px;
+      font-size: 11px;
+      padding: 3px 9px;
       border-radius: 12px;
       background: #1e293b;
       border: 1px solid #38bdf8;
       color: #38bdf8;
       font-weight: bold;
     }
-    #shield-status {
+    .status-pill {
       font-size: 12px;
-      color: #4ade80;
       font-weight: bold;
-      opacity: 0;
-      transition: opacity 0.2s;
+      display: none;
     }
+    #shield-status { color: #4ade80; }
+    #magnet-status { color: #38bdf8; }
     .icon-btn {
       background: #1e293b;
       border: 1px solid #334155;
@@ -60,15 +61,8 @@
       font-size: 13px;
       font-weight: bold;
     }
-    #shop-btn {
-      border-color: #facc15;
-      color: #facc15;
-    }
-    .game-wrap {
-      position: relative;
-      width: 95%;
-      max-width: 700px;
-    }
+    #shop-btn { border-color: #facc15; color: #facc15; }
+    .game-wrap { position: relative; width: 95%; max-width: 700px; }
     canvas {
       background: linear-gradient(180deg, #070b14 0%, #1e1b4b 100%);
       border: 2px solid #38bdf8;
@@ -78,11 +72,11 @@
       height: auto;
       display: block;
     }
-    /* Overlays */
-    .overlay {
+    /* Game Over Overlay */
+    #gameover-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 13, 22, 0.88);
+      background: rgba(9, 13, 22, 0.86);
       border-radius: 12px;
       display: none;
       flex-direction: column;
@@ -93,7 +87,7 @@
       text-align: center;
       z-index: 10;
     }
-    .overlay.show { display: flex; }
+    #gameover-overlay.show { display: flex; }
     .go-title { font-size: 26px; font-weight: bold; color: #f43f5e; }
     .go-score { font-size: 17px; color: #facc15; font-weight: bold; }
     .go-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
@@ -112,7 +106,7 @@
       color: #090d16;
       box-shadow: 0 0 15px rgba(250, 204, 21, 0.4);
     }
-    .btn-revive:disabled, .buy-btn:disabled {
+    .btn-revive:disabled, .action-btn:disabled {
       background: #334155;
       color: #94a3b8;
       box-shadow: none;
@@ -124,47 +118,101 @@
       color: #f8fafc;
       border: 1px solid #38bdf8;
     }
-    /* Shop UI */
-    .shop-title { font-size: 20px; font-weight: bold; color: #facc15; }
-    .shop-list {
+
+    /* Fullscreen Shop Modal (ဖုန်းမှာပါ သပ်သပ်ရပ်ရပ် မြင်ရအောင်) */
+    #shop-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    #shop-modal.show { display: flex; }
+    .shop-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 480px;
+      max-height: 86vh;
+      background: #0f172a;
+      border: 2px solid #facc15;
+      border-radius: 16px;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(250, 204, 21, 0.2);
+    }
+    .shop-header {
+      padding: 14px 16px;
+      background: #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+    .shop-title { font-size: 18px; font-weight: bold; color: #facc15; }
+    .shop-tabs {
+      display: flex;
+      background: #1e293b;
+      padding: 0 12px 10px 12px;
       gap: 8px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #94a3b8;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #38bdf8;
+      color: #090d16;
+      border-color: #38bdf8;
+    }
+    .shop-body {
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .shop-item {
       background: #1e293b;
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      text-align: left;
-      gap: 8px;
+      gap: 10px;
     }
+    .item-info { flex: 1; }
     .item-name { font-size: 14px; font-weight: bold; color: #f8fafc; }
-    .item-desc { font-size: 11px; color: #94a3b8; }
-    .buy-btn {
+    .item-lv { font-size: 12px; color: #38bdf8; margin-left: 6px; }
+    .item-desc { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+    .action-btn {
       background: #facc15;
       color: #090d16;
       border: none;
       border-radius: 8px;
-      padding: 6px 12px;
+      padding: 7px 12px;
       font-size: 13px;
       font-weight: bold;
       cursor: pointer;
       white-space: nowrap;
     }
-    .buy-btn.owned {
-      background: #22c55e;
-      color: #090d16;
-      opacity: 1;
-    }
+    .action-btn.maxed { background: #22c55e; color: #090d16; opacity: 1; }
+    .action-btn.equip { background: #38bdf8; color: #090d16; }
+    .action-btn.equipped { background: #22c55e; color: #090d16; opacity: 1; }
+
     #hint {
       margin-top: 10px;
-      font-size: 13px;
+      font-size: 12px;
       color: #94a3b8;
       text-align: center;
       padding: 0 12px;
@@ -180,7 +228,8 @@
       <div>🪙 <span class="coin-val" id="coin-wallet">0</span></div>
     </div>
     <div class="hud-group">
-      <span id="shield-status">🛡️ SHIELD</span>
+      <span class="status-pill" id="magnet-status">🧲 0s</span>
+      <span class="status-pill" id="shield-status">🛡️ x1</span>
       <button class="icon-btn" id="shop-btn">🛒 SHOP</button>
       <button class="icon-btn" id="mute-btn" title="အသံပိတ်/ဖွင့်">🔊</button>
     </div>
@@ -193,9 +242,7 @@
 
   <div class="game-wrap">
     <canvas id="gameCanvas" width="700" height="320"></canvas>
-
-    <!-- Game Over Overlay -->
-    <div class="overlay" id="gameover-overlay">
+    <div id="gameover-overlay">
       <div class="go-title">GAME OVER!</div>
       <div class="go-score" id="final-score-text">Score: 0</div>
       <div class="go-btns">
@@ -203,38 +250,24 @@
         <button class="btn btn-restart" id="restart-btn">🔄 အစကပြန်ဆော့မယ်</button>
       </div>
     </div>
-
-    <!-- Upgrade Shop Overlay -->
-    <div class="overlay" id="shop-overlay">
-      <div class="shop-title">🛒 UPGRADE SHOP (<span id="shop-coins">0</span> 🪙)</div>
-      <div class="shop-list">
-        <div class="shop-item">
-          <div>
-            <div class="item-name">🧲 Coin Magnet</div>
-            <div class="item-desc">အနားရောက်လာတဲ့ ရွှေပြားတွေကို အလိုလိုဆွဲကပ်ပေးမယ်</div>
-          </div>
-          <button class="buy-btn" id="buy-magnet">100 🪙</button>
-        </div>
-        <div class="shop-item">
-          <div>
-            <div class="item-name">🛡️ Start Shield</div>
-            <div class="item-desc">ဂိမ်းစတာနဲ့ ဒိုင်းကာတစ်ခု အမြဲတန်းပါလာမယ်</div>
-          </div>
-          <button class="buy-btn" id="buy-shield">150 🪙</button>
-        </div>
-        <div class="shop-item">
-          <div>
-            <div class="item-name">⚡ 2x Coins</div>
-            <div class="item-desc">ရွှေတစ်ပြားကောက်တိုင်း ၂ ဆ (+10 🪙) ရမယ်</div>
-          </div>
-          <button class="buy-btn" id="buy-double">250 🪙</button>
-        </div>
-      </div>
-      <button class="btn btn-restart" id="close-shop-btn" style="margin-top:4px;">✖️ ပိတ်မယ်</button>
-    </div>
   </div>
 
-  <div id="hint">Space / နှိပ်ပြီး ခုန်ပါ (၂ ဆင့်ခုန်ရ) | 🛒 SHOP မှာ ရွှေနဲ့ စွမ်းအားအမြဲတမ်းဝယ်လို့ရပြီ!</div>
+  <div id="hint">Space / နှိပ်ပြီး ခုန်ပါ (၂ ဆင့်ခုန်ရ) | 🛒 SHOP မှာ Level တင်ပြီး Shape အသစ်တွေ ဝယ်လို့ရပြီ!</div>
+
+  <!-- Fullscreen Shop Modal -->
+  <div id="shop-modal">
+    <div class="shop-card">
+      <div class="shop-header">
+        <div class="shop-title">🛒 NEON SHOP (<span id="shop-coins">0</span> 🪙)</div>
+        <button class="icon-btn" id="close-shop-btn">✖️ ပိတ်</button>
+      </div>
+      <div class="shop-tabs">
+        <button class="tab-btn active" id="tab-upgrades">⬆️ Upgrades</button>
+        <button class="tab-btn" id="tab-shapes">🔷 Shapes</button>
+      </div>
+      <div class="shop-body" id="shop-content"></div>
+    </div>
+  </div>
 
   <script>
     const canvas = document.getElementById("gameCanvas");
@@ -244,22 +277,70 @@
     const coinWalletEl = document.getElementById("coin-wallet");
     const shopCoinsEl = document.getElementById("shop-coins");
     const shieldStatusEl = document.getElementById("shield-status");
+    const magnetStatusEl = document.getElementById("magnet-status");
     const heartsDisplayEl = document.getElementById("hearts-display");
     const tierBadgeEl = document.getElementById("tier-badge");
     const muteBtn = document.getElementById("mute-btn");
     const shopBtn = document.getElementById("shop-btn");
     const closeShopBtn = document.getElementById("close-shop-btn");
+    const shopModal = document.getElementById("shop-modal");
+    const shopContent = document.getElementById("shop-content");
+    const tabUpgrades = document.getElementById("tab-upgrades");
+    const tabShapes = document.getElementById("tab-shapes");
     const gameOverOverlay = document.getElementById("gameover-overlay");
-    const shopOverlay = document.getElementById("shop-overlay");
     const finalScoreText = document.getElementById("final-score-text");
     const reviveBtn = document.getElementById("revive-btn");
     const restartBtn = document.getElementById("restart-btn");
-    const buyMagnetBtn = document.getElementById("buy-magnet");
-    const buyShieldBtn = document.getElementById("buy-shield");
-    const buyDoubleBtn = document.getElementById("buy-double");
 
     const REVIVE_COST = 50;
-    const SHOP_COSTS = { magnet: 100, startShield: 150, doubleCoins: 250 };
+
+    // --- 1. Upgrade Configs (ဈေး ၃ ဆစီ တက်မယ်) ---
+    const UPGRADE_CFG = {
+      magnet: {
+        name: "🧲 Coin Magnet",
+        maxLv: 5,
+        costs: [100, 300, 900, 2700, 8100],
+        durations: [0, 10, 15, 20, 25, 35], // စက္ကန့်
+        radii: [0, 150, 175, 200, 225, 260],
+        desc: (lv) => lv === 0
+          ? "လမ်းမှာ 🧲 ကျလာတာကောက်ရင် 10s စာ ရွှေဆွဲပေးမယ်"
+          : lv < 5
+            ? `လက်ရှိ: ${[0,10,15,20,25,35][lv]}s -> နောက်အဆင့်: ${[0,10,15,20,25,35][lv+1]}s`
+            : "MAX! 35s စာ အဝေးကြီးက ရွှေတွေပါ ဆွဲပေးမယ်"
+      },
+      shield: {
+        name: "🛡️ Shield Mastery",
+        maxLv: 4,
+        costs: [150, 450, 1350, 4050],
+        desc: (lv) => [
+          "Lv 1: ဂိမ်းစတာနဲ့ ဒိုင်းကာ ၁ ခု တန်းပါမယ်",
+          "Lv 2: လမ်းမှာ ဒိုင်းကာ ပိုခဏခဏ ထွက်လာမယ်",
+          "Lv 3: ဒိုင်းကာကွဲရင် ၂ စက္ကန့် အမတ (Invincible) ရမယ်",
+          "Lv 4: ဒိုင်းကာ ၂ ထပ် (Double Shield) ထိ ကိုင်နိုင်မယ်",
+          "MAX! စတာနဲ့ ဒိုင်းပါ + ၂ ထပ်ထိ ကိုင်နိုင်ပြီ"
+        ][lv]
+      },
+      coins: {
+        name: "⚡ Coin Multiplier",
+        maxLv: 5,
+        costs: [200, 600, 1800, 5400, 16200],
+        values: [5, 10, 15, 25, 50, 100],
+        desc: (lv) => lv < 5
+          ? `လက်ရှိ: +${[5,10,15,25,50,100][lv]} 🪙 -> နောက်အဆင့်: +${[5,10,15,25,50,100][lv+1]} 🪙`
+          : "MAX! ရွှေ ၁ ပြား = +100 🪙 (20x)"
+      }
+    };
+
+    // --- 2. Shape Shop Configs (1,000 မှ 120,000 🪙) ---
+    const SHAPES = [
+      { id: "cube",     name: "🟦 Cube (ကုဗတုံး)",      cost: 0,      desc: "အခြေခံ Neon ကုဗတုံးပုံစံ" },
+      { id: "triangle", name: "🔺 Triangle (တြိဂံ)",    cost: 1000,   desc: "ချွန်ထက်ပြီး သွက်လက်တဲ့ Neon တြိဂံ" },
+      { id: "diamond",  name: "🔷 Diamond (စိန်တုံး)",   cost: 3500,   desc: "အတွင်းလိုင်းပါတဲ့ တောက်ပစိန်တုံး" },
+      { id: "ninja",    name: "👾 Neon Ninja",           cost: 12000,  desc: "မျက်လုံးတောက်တောက်နဲ့ Cyber Ninja" },
+      { id: "star",     name: "⭐ Star (ကြယ် ၅ ထောင့်)", cost: 30000,  desc: "ခုန်လိုက်တိုင်း လည်နေမယ့် ကြယ်ပုံ" },
+      { id: "crown",    name: "👑 Cyber Crown (သရဖူ)",  cost: 65000,  desc: "High Score ဘုရင်တွေရဲ့ သရဖူပုံစံ" },
+      { id: "godcore",  name: "💠 God Core (အမြင့်ဆုံး)", cost: 120000, desc: "အပြင်စက်ဝိုင်းလည်နေတဲ့ ရှယ် Core ပုံစံ" }
+    ];
 
     const COLOR_TIERS = [
       { threshold: 0,      name: "NEON CYAN",  color: "#38bdf8" },
@@ -273,7 +354,7 @@
       { threshold: 100000, name: "🌈 RAINBOW", color: "RAINBOW" }
     ];
 
-    // Web Audio API
+    // --- 3. Web Audio API ---
     let audioCtx = null;
     let isMuted = false;
     muteBtn.addEventListener("click", (e) => {
@@ -281,112 +362,92 @@
       isMuted = !isMuted;
       muteBtn.innerText = isMuted ? "🔇" : "🔊";
     });
-
     function initAudio() {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
       } catch (e) {}
     }
-
     function playSound(type) {
       if (!audioCtx || isMuted) return;
       try {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        osc.connect(gain); gain.connect(audioCtx.destination);
         const now = audioCtx.currentTime;
-
         if (type === "jump") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(300, now);
-          osc.frequency.exponentialRampToValueAtTime(650, now + 0.12);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+          osc.type = "sine"; osc.frequency.setValueAtTime(300, now); osc.frequency.exponentialRampToValueAtTime(650, now + 0.12);
+          gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
           osc.start(now); osc.stop(now + 0.12);
         } else if (type === "coin") {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(880, now);
-          osc.frequency.setValueAtTime(1320, now + 0.06);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+          osc.type = "triangle"; osc.frequency.setValueAtTime(880, now); osc.frequency.setValueAtTime(1320, now + 0.06);
+          gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
           osc.start(now); osc.stop(now + 0.18);
         } else if (type === "heart" || type === "buy") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(523, now);
-          osc.frequency.setValueAtTime(659, now + 0.08);
-          osc.frequency.setValueAtTime(784, now + 0.16);
-          gain.gain.setValueAtTime(0.16, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+          osc.type = "sine"; osc.frequency.setValueAtTime(523, now); osc.frequency.setValueAtTime(659, now + 0.08); osc.frequency.setValueAtTime(784, now + 0.16);
+          gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
           osc.start(now); osc.stop(now + 0.28);
-        } else if (type === "shield") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(400, now);
-          osc.frequency.exponentialRampToValueAtTime(900, now + 0.25);
-          gain.gain.setValueAtTime(0.16, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+        } else if (type === "shield" || type === "magnet") {
+          osc.type = "sine"; osc.frequency.setValueAtTime(420, now); osc.frequency.exponentialRampToValueAtTime(920, now + 0.25);
+          gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
           osc.start(now); osc.stop(now + 0.25);
         } else if (type === "evolve" || type === "revive") {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(440, now);
-          osc.frequency.setValueAtTime(660, now + 0.09);
-          osc.frequency.setValueAtTime(880, now + 0.18);
-          osc.frequency.setValueAtTime(1100, now + 0.27);
-          gain.gain.setValueAtTime(0.2, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+          osc.type = "triangle"; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(660, now + 0.09); osc.frequency.setValueAtTime(880, now + 0.18); osc.frequency.setValueAtTime(1100, now + 0.27);
+          gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
           osc.start(now); osc.stop(now + 0.45);
         } else if (type === "hurt" || type === "break") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(280, now);
-          osc.frequency.exponentialRampToValueAtTime(90, now + 0.22);
-          gain.gain.setValueAtTime(0.2, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+          osc.type = "sawtooth"; osc.frequency.setValueAtTime(280, now); osc.frequency.exponentialRampToValueAtTime(90, now + 0.22);
+          gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
           osc.start(now); osc.stop(now + 0.22);
         } else if (type === "gameover") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(220, now);
-          osc.frequency.exponentialRampToValueAtTime(55, now + 0.4);
-          gain.gain.setValueAtTime(0.22, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+          osc.type = "sawtooth"; osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(55, now + 0.4);
+          gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
           osc.start(now); osc.stop(now + 0.4);
         }
       } catch (e) {}
     }
 
-    // Safe localStorage
-    function getStorage(key) {
-      try { return Number(localStorage.getItem(key)) || 0; }
-      catch (e) { return 0; }
-    }
-    function setStorage(key, val) {
-      try { localStorage.setItem(key, val); }
-      catch (e) {}
-    }
+    // --- 4. Safe localStorage (V5 Data တွေပါ အလိုလို Migrate လုပ်ပေးမယ်) ---
+    function getNum(key) { try { return Number(localStorage.getItem(key)) || 0; } catch (e) { return 0; } }
+    function setVal(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+
     function loadUpgrades() {
       try {
-        const raw = localStorage.getItem("neonDashUpgrades");
-        return raw ? JSON.parse(raw) : { magnet: false, startShield: false, doubleCoins: false };
-      } catch (e) {
-        return { magnet: false, startShield: false, doubleCoins: false };
-      }
+        const raw = localStorage.getItem("neonDashUpgradesV6");
+        if (raw) return JSON.parse(raw);
+        // V5 မှာ ဝယ်ထားပြီးသားရှိရင် Lv 1 ပြောင်းယူမယ်
+        const old = localStorage.getItem("neonDashUpgrades");
+        if (old) {
+          const o = JSON.parse(old);
+          return {
+            magnet: o.magnet ? 1 : 0,
+            shield: o.startShield ? 1 : 0,
+            coins: o.doubleCoins ? 1 : 0
+          };
+        }
+      } catch (e) {}
+      return { magnet: 0, shield: 0, coins: 0 };
     }
-    function saveUpgrades() {
-      try { localStorage.setItem("neonDashUpgrades", JSON.stringify(upgrades)); }
-      catch (e) {}
+
+    function loadShapes() {
+      try {
+        const raw = localStorage.getItem("neonDashShapes");
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { owned: ["cube"], equipped: "cube" };
     }
 
     const GROUND_Y = 265;
     const START_LIVES = 3;
     const MAX_LIVES = 6;
 
-    let gameRunning = false;
-    let gameOver = false;
-    let isShopOpen = false;
+    let gameRunning = false, gameOver = false, isShopOpen = false;
+    let activeShopTab = "upgrades";
     let score = 0;
-    let highScore = getStorage("neonDashHigh");
-    let totalCoins = getStorage("neonDashCoins");
+    let highScore = getNum("neonDashHigh");
+    let totalCoins = getNum("neonDashCoins");
     let upgrades = loadUpgrades();
+    let shapeData = loadShapes();
 
     highScoreEl.innerText = highScore;
     coinWalletEl.innerText = totalCoins;
@@ -394,10 +455,7 @@
     let lives = START_LIVES;
     let currentTierIndex = 0;
     let isRainbowMode = false;
-    let speed = 6;
-    let frame = 0;
-    let gridOffset = 0;
-    let shakeTimer = 0;
+    let speed = 6, frame = 0, gridOffset = 0, shakeTimer = 0;
 
     const stars = Array.from({ length: 35 }, () => ({
       x: Math.random() * canvas.width,
@@ -410,11 +468,13 @@
       x: 70, y: GROUND_Y - 36, w: 36, h: 36,
       dy: 0, gravity: 0.65, jumpPower: -12,
       jumpsLeft: 2, angle: 0,
-      hasShield: false, invincibleTimer: 0,
+      shieldCount: 0,
+      magnetTimer: 0, // frames (60fps)
+      invincibleTimer: 0,
       color: COLOR_TIERS[0].color
     };
 
-    let obstacles = [], coins = [], shields = [], heartPickups = [];
+    let obstacles = [], coins = [], shields = [], magnetPickups = [], heartPickups = [];
     let particles = [], trails = [], floatingTexts = [];
 
     function getRainbowColor(offset = 0) {
@@ -432,62 +492,139 @@
       heartsDisplayEl.innerHTML = html;
     }
 
-    function updateCoinsUI() {
-      coinWalletEl.innerText = totalCoins;
-      shopCoinsEl.innerText = totalCoins;
-      setStorage("neonDashCoins", totalCoins);
-      updateShopUI();
-    }
-
-    function updateShopUI() {
-      const setupBtn = (btn, key) => {
-        if (upgrades[key]) {
-          btn.innerText = "✓ ဝယ်ပြီး";
-          btn.classList.add("owned");
-          btn.disabled = true;
-        } else {
-          btn.innerText = `${SHOP_COSTS[key]} 🪙`;
-          btn.classList.remove("owned");
-          btn.disabled = totalCoins < SHOP_COSTS[key];
-        }
-      };
-      setupBtn(buyMagnetBtn, "magnet");
-      setupBtn(buyShieldBtn, "startShield");
-      setupBtn(buyDoubleBtn, "doubleCoins");
-    }
-
-    function buyUpgrade(key) {
-      initAudio();
-      if (upgrades[key] || totalCoins < SHOP_COSTS[key]) return;
-      totalCoins -= SHOP_COSTS[key];
-      upgrades[key] = true;
-      saveUpgrades();
-      updateCoinsUI();
-      playSound("buy");
-      if (key === "startShield" && gameRunning && !gameOver) {
-        player.hasShield = true;
-        shieldStatusEl.style.opacity = "1";
+    function updateStatusPills() {
+      if (player.shieldCount > 0) {
+        shieldStatusEl.style.display = "inline";
+        shieldStatusEl.innerText = player.shieldCount > 1 ? `🛡️ x${player.shieldCount}` : "🛡️ SHIELD";
+      } else {
+        shieldStatusEl.style.display = "none";
+      }
+      if (player.magnetTimer > 0) {
+        magnetStatusEl.style.display = "inline";
+        magnetStatusEl.innerText = `🧲 ${Math.ceil(player.magnetTimer / 60)}s`;
+      } else {
+        magnetStatusEl.style.display = "none";
       }
     }
 
-    buyMagnetBtn.addEventListener("click", (e) => { e.stopPropagation(); buyUpgrade("magnet"); });
-    buyShieldBtn.addEventListener("click", (e) => { e.stopPropagation(); buyUpgrade("startShield"); });
-    buyDoubleBtn.addEventListener("click", (e) => { e.stopPropagation(); buyUpgrade("doubleCoins"); });
+    function updateCoinsUI() {
+      coinWalletEl.innerText = totalCoins.toLocaleString();
+      shopCoinsEl.innerText = totalCoins.toLocaleString();
+      setVal("neonDashCoins", totalCoins);
+    }
 
-    shopBtn.addEventListener("click", (e) => {
+    // --- 5. Shop Rendering & Actions ---
+    function renderShop() {
+      shopCoinsEl.innerText = totalCoins.toLocaleString();
+      tabUpgrades.classList.toggle("active", activeShopTab === "upgrades");
+      tabShapes.classList.toggle("active", activeShopTab === "shapes");
+      shopContent.innerHTML = "";
+
+      if (activeShopTab === "upgrades") {
+        ["magnet", "shield", "coins"].forEach(key => {
+          const cfg = UPGRADE_CFG[key];
+          const lv = upgrades[key];
+          const isMax = lv >= cfg.maxLv;
+          const cost = isMax ? 0 : cfg.costs[lv];
+
+          const row = document.createElement("div");
+          row.className = "shop-item";
+          row.innerHTML = `
+            <div class="item-info">
+              <div class="item-name">${cfg.name}<span class="item-lv">Lv ${lv}/${cfg.maxLv}</span></div>
+              <div class="item-desc">${cfg.desc(lv)}</div>
+            </div>
+          `;
+          const btn = document.createElement("button");
+          btn.className = "action-btn" + (isMax ? " maxed" : "");
+          if (isMax) {
+            btn.innerText = "✓ MAX";
+            btn.disabled = true;
+          } else {
+            btn.innerText = `${cost.toLocaleString()} 🪙`;
+            btn.disabled = totalCoins < cost;
+            btn.onclick = () => {
+              initAudio();
+              if (totalCoins < cost) return;
+              totalCoins -= cost;
+              upgrades[key]++;
+              setVal("neonDashUpgradesV6", JSON.stringify(upgrades));
+              updateCoinsUI();
+              playSound("buy");
+              if (key === "shield" && upgrades.shield === 1 && gameRunning && !gameOver && player.shieldCount === 0) {
+                player.shieldCount = 1;
+                updateStatusPills();
+              }
+              renderShop();
+            };
+          }
+          row.appendChild(btn);
+          shopContent.appendChild(row);
+        });
+      } else {
+        SHAPES.forEach(sh => {
+          const owned = shapeData.owned.includes(sh.id);
+          const equipped = shapeData.equipped === sh.id;
+
+          const row = document.createElement("div");
+          row.className = "shop-item";
+          row.innerHTML = `
+            <div class="item-info">
+              <div class="item-name">${sh.name}</div>
+              <div class="item-desc">${sh.desc}</div>
+            </div>
+          `;
+          const btn = document.createElement("button");
+          btn.className = "action-btn";
+          if (equipped) {
+            btn.innerText = "✓ သုံးနေ";
+            btn.classList.add("equipped");
+            btn.disabled = true;
+          } else if (owned) {
+            btn.innerText = "သုံးမယ်";
+            btn.classList.add("equip");
+            btn.onclick = () => {
+              initAudio();
+              shapeData.equipped = sh.id;
+              setVal("neonDashShapes", JSON.stringify(shapeData));
+              playSound("coin");
+              renderShop();
+            };
+          } else {
+            btn.innerText = `${sh.cost.toLocaleString()} 🪙`;
+            btn.disabled = totalCoins < sh.cost;
+            btn.onclick = () => {
+              initAudio();
+              if (totalCoins < sh.cost) return;
+              totalCoins -= sh.cost;
+              shapeData.owned.push(sh.id);
+              shapeData.equipped = sh.id;
+              setVal("neonDashShapes", JSON.stringify(shapeData));
+              updateCoinsUI();
+              playSound("evolve");
+              renderShop();
+            };
+          }
+          row.appendChild(btn);
+          shopContent.appendChild(row);
+        });
+      }
+    }
+
+    tabUpgrades.onclick = () => { activeShopTab = "upgrades"; renderShop(); };
+    tabShapes.onclick = () => { activeShopTab = "shapes"; renderShop(); };
+    shopBtn.onclick = (e) => {
       e.stopPropagation();
       initAudio();
-      isShopOpen = !isShopOpen;
-      shopCoinsEl.innerText = totalCoins;
-      updateShopUI();
-      shopOverlay.classList.toggle("show", isShopOpen);
-    });
-
-    closeShopBtn.addEventListener("click", (e) => {
+      isShopOpen = true;
+      renderShop();
+      shopModal.classList.add("show");
+    };
+    closeShopBtn.onclick = (e) => {
       e.stopPropagation();
       isShopOpen = false;
-      shopOverlay.classList.remove("show");
-    });
+      shopModal.classList.remove("show");
+    };
 
     function updateColorTier(announce = true) {
       const best = Math.max(score, highScore);
@@ -495,7 +632,6 @@
       for (let i = 0; i < COLOR_TIERS.length; i++) {
         if (best >= COLOR_TIERS[i].threshold) newIdx = i;
       }
-
       const tier = COLOR_TIERS[newIdx];
       const nextTier = COLOR_TIERS[newIdx + 1];
       isRainbowMode = tier.color === "RAINBOW";
@@ -522,7 +658,6 @@
     function spawnFloatingText(x, y, text, color) {
       floatingTexts.push({ x, y, text, color, life: 45 });
     }
-
     function spawnParticles(x, y, color, count = 8) {
       for (let i = 0; i < count; i++) {
         particles.push({
@@ -539,7 +674,7 @@
       gameOver = true;
       playSound("gameover");
       spawnParticles(player.x + 18, player.y + 18, "#f43f5e", 28);
-      finalScoreText.innerText = `Score: ${score}  |  🪙 ${totalCoins}`;
+      finalScoreText.innerText = `Score: ${score.toLocaleString()}  |  🪙 ${totalCoins.toLocaleString()}`;
       if (totalCoins >= REVIVE_COST) {
         reviveBtn.disabled = false;
         reviveBtn.innerText = `⚡ ပြန်ရှင်မယ် (${REVIVE_COST} 🪙)`;
@@ -555,7 +690,6 @@
       initAudio();
       totalCoins -= REVIVE_COST;
       updateCoinsUI();
-
       lives = 1;
       updateHeartsUI();
       player.y = GROUND_Y - player.h;
@@ -564,7 +698,6 @@
       obstacles = [];
       gameOver = false;
       gameOverOverlay.classList.remove("show");
-
       playSound("revive");
       spawnFloatingText(player.x + 18, player.y - 16, "⚡ REVIVED!", "#facc15");
       spawnParticles(player.x + 18, player.y + 18, "#facc15", 24);
@@ -572,16 +705,17 @@
 
     function resetGame() {
       gameOverOverlay.classList.remove("show");
-      shopOverlay.classList.remove("show");
+      shopModal.classList.remove("show");
       isShopOpen = false;
       player.y = GROUND_Y - player.h;
       player.dy = 0; player.jumpsLeft = 2; player.angle = 0;
-      player.hasShield = upgrades.startShield;
+      player.shieldCount = upgrades.shield >= 1 ? 1 : 0;
+      player.magnetTimer = 0;
       player.invincibleTimer = 0;
-      shieldStatusEl.style.opacity = player.hasShield ? "1" : "0";
       lives = START_LIVES;
       updateHeartsUI();
-      obstacles = []; coins = []; shields = []; heartPickups = [];
+      updateStatusPills();
+      obstacles = []; coins = []; shields = []; magnetPickups = []; heartPickups = [];
       particles = []; trails = []; floatingTexts = [];
       score = 0; speed = 6; frame = 0; shakeTimer = 0;
       gameOver = false; gameRunning = true;
@@ -589,8 +723,8 @@
       updateColorTier(false);
     }
 
-    reviveBtn.addEventListener("click", (e) => { e.stopPropagation(); reviveGame(); });
-    restartBtn.addEventListener("click", (e) => { e.stopPropagation(); initAudio(); resetGame(); });
+    reviveBtn.onclick = (e) => { e.stopPropagation(); reviveGame(); };
+    restartBtn.onclick = (e) => { e.stopPropagation(); initAudio(); resetGame(); };
 
     function jump() {
       if (isShopOpen) return;
@@ -612,13 +746,114 @@
 
     function addScore(pts) {
       score += pts;
-      scoreEl.innerText = score;
+      scoreEl.innerText = score.toLocaleString();
       if (score > highScore) {
         highScore = score;
-        setStorage("neonDashHigh", highScore);
-        highScoreEl.innerText = highScore;
+        setVal("neonDashHigh", highScore);
+        highScoreEl.innerText = highScore.toLocaleString();
       }
       updateColorTier(true);
+    }
+
+    // --- 6. Shape Drawing Functions ---
+    function drawPlayerShape(shapeId, w, h, fillStyle, strokeHighlight) {
+      const hw = w / 2, hh = h / 2;
+      ctx.fillStyle = fillStyle;
+
+      if (shapeId === "triangle") {
+        ctx.beginPath();
+        ctx.moveTo(0, -hh);
+        ctx.lineTo(hw, hh);
+        ctx.lineTo(-hw, hh);
+        ctx.closePath();
+        ctx.fill();
+        if (strokeHighlight) {
+          ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 2; ctx.stroke();
+        }
+      } else if (shapeId === "diamond") {
+        ctx.beginPath();
+        ctx.moveTo(0, -hh - 2);
+        ctx.lineTo(hw + 2, 0);
+        ctx.lineTo(0, hh + 2);
+        ctx.lineTo(-hw - 2, 0);
+        ctx.closePath();
+        ctx.fill();
+        if (strokeHighlight) {
+          ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, -hh + 6); ctx.lineTo(hw - 6, 0); ctx.lineTo(0, hh - 6); ctx.lineTo(-hw + 6, 0);
+          ctx.closePath(); ctx.stroke();
+        }
+      } else if (shapeId === "ninja") {
+        ctx.fillRect(-hw, -hh, w, h);
+        if (strokeHighlight) {
+          // ခေါင်းစည်းကြိုး + မျက်လုံး
+          ctx.fillStyle = "#090d16";
+          ctx.fillRect(-hw + 2, -hh + 8, w - 4, 10);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(-7, -hh + 11, 5, 4);
+          ctx.fillRect(3, -hh + 11, 5, 4);
+          ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 2;
+          ctx.strokeRect(-hw, -hh, w, h);
+        }
+      } else if (shapeId === "star") {
+        ctx.beginPath();
+        const outerR = hw + 3, innerR = hw * 0.48;
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          const x = Math.cos(a) * r, y = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        if (strokeHighlight) {
+          ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1.8; ctx.stroke();
+        }
+      } else if (shapeId === "crown") {
+        ctx.beginPath();
+        ctx.moveTo(-hw, hh);
+        ctx.lineTo(-hw, -hh + 4);
+        ctx.lineTo(-hw * 0.45, 0);
+        ctx.lineTo(0, -hh - 2);
+        ctx.lineTo(hw * 0.45, 0);
+        ctx.lineTo(hw, -hh + 4);
+        ctx.lineTo(hw, hh);
+        ctx.closePath();
+        ctx.fill();
+        if (strokeHighlight) {
+          ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(-3, hh - 9, 6, 4);
+        }
+      } else if (shapeId === "godcore") {
+        // အလယ် Diamond Core
+        ctx.beginPath();
+        ctx.moveTo(0, -11); ctx.lineTo(11, 0); ctx.lineTo(0, 11); ctx.lineTo(-11, 0);
+        ctx.closePath();
+        ctx.fill();
+        if (strokeHighlight) {
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
+          // အပြင်လည်နေတဲ့ Energy Ring
+          const spin = Date.now() / 220;
+          ctx.save();
+          ctx.rotate(spin);
+          ctx.strokeStyle = fillStyle;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(0, 0, hw + 2, 0, Math.PI * 1.4); ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(hw + 2, 0, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(-hw - 2, 0, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      } else {
+        // Default Cube
+        ctx.fillRect(-hw, -hh, w, h);
+        if (strokeHighlight) {
+          ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 2;
+          ctx.strokeRect(-hw + 4, -hh + 4, w - 8, h - 8);
+        }
+      }
     }
 
     function drawHeartShape(x, y, size) {
@@ -633,8 +868,7 @@
       ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, top);
       ctx.closePath();
       ctx.fillStyle = "#fb7185";
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = "#f43f5e";
+      ctx.shadowBlur = 14; ctx.shadowColor = "#f43f5e";
       ctx.fill();
       ctx.restore();
     }
@@ -645,6 +879,10 @@
       gridOffset = (gridOffset + speed) % 40;
       if (shakeTimer > 0) shakeTimer--;
       if (player.invincibleTimer > 0) player.invincibleTimer--;
+      if (player.magnetTimer > 0) {
+        player.magnetTimer--;
+        if (player.magnetTimer % 15 === 0 || player.magnetTimer === 0) updateStatusPills();
+      }
 
       stars.forEach(s => {
         s.x -= speed * s.speedFactor;
@@ -655,7 +893,7 @@
       if (frame % 6 === 0) addScore(1);
 
       if (frame % 2 === 0) {
-        trails.push({ x: player.x, y: player.y, angle: player.angle, alpha: 0.4, color: getActiveColor() });
+        trails.push({ x: player.x, y: player.y, angle: player.angle, alpha: 0.35, color: getActiveColor(), shape: shapeData.equipped });
       }
       for (let i = trails.length - 1; i >= 0; i--) {
         trails[i].x -= speed * 0.6;
@@ -683,8 +921,23 @@
       }
 
       if (frame % 105 === 0) coins.push({ x: canvas.width, y: GROUND_Y - 50 - Math.random() * 90, r: 10 });
-      if (frame % 500 === 0 && !player.hasShield) shields.push({ x: canvas.width, y: GROUND_Y - 90 - Math.random() * 50, r: 12 });
+
+      // Shield Spawn (Lv 2+ မှာ ပိုခဏခဏထွက်၊ Lv 4 မှာ 2 ထပ်ထိ ကိုင်နိုင်)
+      const maxShields = upgrades.shield >= 4 ? 2 : 1;
+      const shieldInterval = upgrades.shield >= 2 ? 360 : 500;
+      if (frame % shieldInterval === 0 && player.shieldCount < maxShields) {
+        shields.push({ x: canvas.width, y: GROUND_Y - 90 - Math.random() * 50, r: 12 });
+      }
+
+      // Magnet Pickup Spawn (Magnet Lv 1+ ဝယ်ထားမှ လမ်းမှာ ထွက်လာမယ်)
+      if (upgrades.magnet >= 1 && frame % 540 === 0) {
+        magnetPickups.push({ x: canvas.width, y: GROUND_Y - 85 - Math.random() * 60, r: 13 });
+      }
+
       if (frame % 620 === 0) heartPickups.push({ x: canvas.width, y: GROUND_Y - 85 - Math.random() * 65, size: 22 });
+
+      const px = player.x + player.w / 2;
+      const py = player.y + player.h / 2;
 
       for (let i = obstacles.length - 1; i >= 0; i--) {
         let obs = obstacles[i];
@@ -694,12 +947,13 @@
           player.y < obs.y + obs.h - 4 && player.y + player.h - 4 > obs.y
         ) {
           if (player.invincibleTimer > 0) {
-          } else if (player.hasShield) {
-            player.hasShield = false;
-            shieldStatusEl.style.opacity = "0";
+          } else if (player.shieldCount > 0) {
+            player.shieldCount--;
+            updateStatusPills();
             shakeTimer = 10;
+            if (upgrades.shield >= 3) player.invincibleTimer = 120; // Lv 3+: 2s Invincible
             playSound("break");
-            spawnFloatingText(player.x + 18, player.y - 10, "SHIELD SAVED!", "#4ade80");
+            spawnFloatingText(px, player.y - 10, "SHIELD SAVED!", "#4ade80");
             spawnParticles(obs.x + obs.w / 2, obs.y + obs.h / 2, "#4ade80", 18);
             obstacles.splice(i, 1); continue;
           } else {
@@ -710,8 +964,8 @@
             } else {
               player.invincibleTimer = 90;
               playSound("hurt");
-              spawnFloatingText(player.x + 18, player.y - 10, "-1 ❤️", "#f43f5e");
-              spawnParticles(player.x + 18, player.y + 18, "#f43f5e", 16);
+              spawnFloatingText(px, player.y - 10, "-1 ❤️", "#f43f5e");
+              spawnParticles(px, py, "#f43f5e", 16);
             }
             continue;
           }
@@ -719,21 +973,18 @@
         if (obs.x + obs.w < 0) obstacles.splice(i, 1);
       }
 
-      // Coins + Magnet Effect
-      const coinGain = upgrades.doubleCoins ? 10 : 5;
-      const px = player.x + player.w / 2;
-      const py = player.y + player.h / 2;
+      // Coins + Timed Magnet Effect
+      const coinGain = UPGRADE_CFG.coins.values[upgrades.coins];
+      const magRadius = UPGRADE_CFG.magnet.radii[upgrades.magnet];
       for (let i = coins.length - 1; i >= 0; i--) {
         let c = coins[i];
         c.x -= speed;
-        const dx = px - c.x;
-        const dy = py - c.y;
+        const dx = px - c.x, dy = py - c.y;
         const dist = Math.hypot(dx, dy);
 
-        // Magnet ဝယ်ထားရင် 150px အတွင်းက ရွှေတွေ ကိုယ့်ဆီပျံလာမယ်
-        if (upgrades.magnet && dist < 150 && dist > 1) {
-          c.x += (dx / dist) * 8;
-          c.y += (dy / dist) * 8;
+        if (player.magnetTimer > 0 && dist < magRadius && dist > 1) {
+          c.x += (dx / dist) * 9.5;
+          c.y += (dy / dist) * 9.5;
         }
 
         if (dist < player.w / 2 + c.r + 4) {
@@ -748,18 +999,36 @@
         if (c.x + c.r < 0) coins.splice(i, 1);
       }
 
+      // Shield Pickups
       for (let i = shields.length - 1; i >= 0; i--) {
         let s = shields[i]; s.x -= speed;
         if (Math.hypot(px - s.x, py - s.y) < player.w / 2 + s.r) {
-          player.hasShield = true; shieldStatusEl.style.opacity = "1";
+          if (player.shieldCount < maxShields) player.shieldCount++;
+          updateStatusPills();
           playSound("shield");
-          spawnFloatingText(s.x, s.y - 10, "🛡️ SHIELD!", "#4ade80");
+          spawnFloatingText(s.x, s.y - 10, `🛡️ SHIELD x${player.shieldCount}!`, "#4ade80");
           spawnParticles(s.x, s.y, "#4ade80", 14);
           shields.splice(i, 1); continue;
         }
         if (s.x + s.r < 0) shields.splice(i, 1);
       }
 
+      // Magnet Pickups
+      for (let i = magnetPickups.length - 1; i >= 0; i--) {
+        let m = magnetPickups[i]; m.x -= speed;
+        if (Math.hypot(px - m.x, py - m.y) < player.w / 2 + m.r) {
+          const secs = UPGRADE_CFG.magnet.durations[upgrades.magnet];
+          player.magnetTimer = secs * 60;
+          updateStatusPills();
+          playSound("magnet");
+          spawnFloatingText(m.x, m.y - 10, `🧲 MAGNET ${secs}s!`, "#38bdf8");
+          spawnParticles(m.x, m.y, "#38bdf8", 16);
+          magnetPickups.splice(i, 1); continue;
+        }
+        if (m.x + m.r < 0) magnetPickups.splice(i, 1);
+      }
+
+      // Heart Pickups
       for (let i = heartPickups.length - 1; i >= 0; i--) {
         let h = heartPickups[i]; h.x -= speed;
         if (Math.hypot(px - h.x, py - (h.y + h.size / 2)) < player.w / 2 + h.size / 2) {
@@ -802,60 +1071,76 @@
       stars.forEach(s => ctx.fillRect(s.x, s.y, s.size, s.size));
 
       ctx.strokeStyle = activeColor;
-      ctx.globalAlpha = 0.22;
-      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.22; ctx.lineWidth = 1;
       for (let x = -gridOffset; x < canvas.width; x += 40) {
         ctx.beginPath(); ctx.moveTo(x, GROUND_Y); ctx.lineTo(x - 25, canvas.height); ctx.stroke();
       }
       ctx.globalAlpha = 1;
 
-      ctx.strokeStyle = activeColor;
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = activeColor; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(0, GROUND_Y); ctx.lineTo(canvas.width, GROUND_Y); ctx.stroke();
 
+      // Trails
       trails.forEach(t => {
         ctx.save();
         ctx.translate(t.x + player.w / 2, t.y + player.h / 2);
         ctx.rotate(t.angle);
-        ctx.fillStyle = t.color;
         ctx.globalAlpha = t.alpha;
-        ctx.fillRect(-player.w / 2, -player.h / 2, player.w, player.h);
+        drawPlayerShape(t.shape, player.w, player.h, t.color, false);
         ctx.restore();
       });
       ctx.globalAlpha = 1;
 
+      const px = player.x + player.w / 2;
+      const py = player.y + player.h / 2;
+
+      // Magnet Aura Ring (သံလိုက်အလုပ်လုပ်နေချိန် အပြာရောင်ကွင်းလေးပြမယ်)
+      if (player.magnetTimer > 0) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.arc(px, py, 34 + Math.sin(Date.now() / 100) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Player
       const showPlayer = player.invincibleTimer === 0 || Math.floor(player.invincibleTimer / 5) % 2 === 0;
       if (showPlayer) {
         ctx.save();
-        ctx.translate(player.x + player.w / 2, player.y + player.h / 2);
+        ctx.translate(px, py);
         ctx.rotate(player.angle);
+        let fillStyle = player.color;
         if (isRainbowMode) {
           const grad = ctx.createLinearGradient(-player.w / 2, -player.h / 2, player.w / 2, player.h / 2);
           grad.addColorStop(0, getRainbowColor(0));
           grad.addColorStop(0.5, getRainbowColor(120));
           grad.addColorStop(1, getRainbowColor(240));
-          ctx.fillStyle = grad;
+          fillStyle = grad;
           ctx.shadowColor = activeColor;
         } else {
-          ctx.fillStyle = player.color;
           ctx.shadowColor = player.color;
         }
         ctx.shadowBlur = 18;
-        ctx.fillRect(-player.w / 2, -player.h / 2, player.w, player.h);
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(-player.w / 2 + 4, -player.h / 2 + 4, player.w - 8, player.h - 8);
+        drawPlayerShape(shapeData.equipped, player.w, player.h, fillStyle, true);
         ctx.shadowBlur = 0;
         ctx.restore();
       }
 
-      if (player.hasShield) {
+      // Shield Ring(s)
+      if (player.shieldCount > 0) {
         ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3;
         ctx.shadowBlur = 12; ctx.shadowColor = "#4ade80";
-        ctx.beginPath(); ctx.arc(player.x + player.w / 2, player.y + player.h / 2, 28, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(px, py, 27, 0, Math.PI * 2); ctx.stroke();
+        if (player.shieldCount >= 2) {
+          ctx.strokeStyle = "#86efac"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(px, py, 33, 0, Math.PI * 2); ctx.stroke();
+        }
         ctx.shadowBlur = 0;
       }
 
+      // Obstacles
       obstacles.forEach(obs => {
         if (obs.type === "drone") {
           ctx.fillStyle = "#c084fc"; ctx.shadowBlur = 14; ctx.shadowColor = "#c084fc";
@@ -868,23 +1153,38 @@
       });
       ctx.shadowBlur = 0;
 
+      // Coins
       ctx.fillStyle = "#facc15"; ctx.shadowBlur = 12; ctx.shadowColor = "#facc15";
       coins.forEach(c => { ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill(); });
       ctx.shadowBlur = 0;
 
+      // Shield Orbs
       ctx.fillStyle = "#4ade80"; ctx.shadowBlur = 14; ctx.shadowColor = "#4ade80";
       shields.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); });
       ctx.shadowBlur = 0;
 
+      // Magnet Orbs (🧲)
+      magnetPickups.forEach(m => {
+        ctx.fillStyle = "#0ea5e9"; ctx.shadowBlur = 14; ctx.shadowColor = "#38bdf8";
+        ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.font = "14px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("🧲", m.x, m.y + 1);
+      });
+      ctx.textBaseline = "alphabetic";
+
+      // Heart Pickups
       heartPickups.forEach(h => drawHeartShape(h.x, h.y, h.size));
       ctx.shadowBlur = 0;
 
+      // Particles
       particles.forEach(p => {
         ctx.fillStyle = p.color; ctx.globalAlpha = p.life / 25;
         ctx.fillRect(p.x, p.y, 5, 5);
       });
       ctx.globalAlpha = 1;
 
+      // Floating Texts
       ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center";
       floatingTexts.forEach(ft => {
         ctx.fillStyle = ft.color; ctx.globalAlpha = Math.min(1, ft.life / 20);
@@ -895,7 +1195,7 @@
       if (!gameRunning && !isShopOpen) {
         ctx.fillStyle = "rgba(9, 13, 22, 0.72)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = "#ffffff"; ctx.font = "bold 30px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("NEON DASH V5", canvas.width / 2, 128);
+        ctx.fillText("NEON DASH V6", canvas.width / 2, 128);
         ctx.font = "17px sans-serif"; ctx.fillStyle = activeColor;
         ctx.fillText("စတင်ရန် Space (သို့) မျက်နှာပြင်ကို နှိပ်ပါ", canvas.width / 2, 172);
       }
@@ -905,7 +1205,7 @@
 
     updateHeartsUI();
     updateColorTier(false);
-    updateShopUI();
+    updateStatusPills();
 
     function gameLoop() {
       update();

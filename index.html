@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Neon Dash V7 - Dynamic World</title>
+  <title>Neon Dash V8 - Pro Edition</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -35,18 +35,9 @@
     .coin-val { color: #fde047; }
     #hearts-display { font-size: 15px; letter-spacing: 2px; }
     .heart-empty { opacity: 0.22; filter: grayscale(100%); }
-    #zone-badge {
+    #zone-badge, #tier-badge {
       font-size: 11px;
       padding: 3px 8px;
-      border-radius: 12px;
-      background: #1e293b;
-      border: 1px solid #475569;
-      color: #e2e8f0;
-      font-weight: bold;
-    }
-    #tier-badge {
-      font-size: 11px;
-      padding: 3px 9px;
       border-radius: 12px;
       background: #1e293b;
       border: 1px solid #38bdf8;
@@ -80,7 +71,7 @@
     #gameover-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 13, 22, 0.86);
+      background: rgba(9, 13, 22, 0.88);
       border-radius: 12px;
       display: none;
       flex-direction: column;
@@ -94,6 +85,7 @@
     #gameover-overlay.show { display: flex; }
     .go-title { font-size: 26px; font-weight: bold; color: #f43f5e; }
     .go-score { font-size: 17px; color: #facc15; font-weight: bold; }
+    .go-sub { font-size: 12px; color: #94a3b8; }
     .go-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
     .btn {
       border: none;
@@ -189,7 +181,7 @@
       <span class="status-pill" id="magnet-status">🧲 0s</span>
       <span class="status-pill" id="shield-status">🛡️ x1</span>
       <button class="icon-btn" id="shop-btn">🛒 SHOP</button>
-      <button class="icon-btn" id="mute-btn" title="အသံပိတ်/ဖွင့်">🔊</button>
+      <button class="icon-btn" id="mute-btn" title="အသံ/သီချင်း ပိတ်/ဖွင့်">🔊</button>
     </div>
   </div>
 
@@ -206,14 +198,15 @@
     <div id="gameover-overlay">
       <div class="go-title">GAME OVER!</div>
       <div class="go-score" id="final-score-text">Score: 0</div>
+      <div class="go-sub" id="revive-left-text">ပြန်ရှင်ခွင့်: 3 ကြိမ်ကျန်</div>
       <div class="go-btns">
-        <button class="btn btn-revive" id="revive-btn">⚡ ပြန်ရှင်မယ် (50 🪙)</button>
+        <button class="btn btn-revive" id="revive-btn">⚡ ပြန်ရှင်မယ် (500 🪙)</button>
         <button class="btn btn-restart" id="restart-btn">🔄 အစကပြန်ဆော့မယ်</button>
       </div>
     </div>
   </div>
 
-  <div id="hint">Space / နှိပ်ပြီး ခုန်ပါ | 🪜 လေပေါ်စင်ပေါ် တက်ပြေးလို့ရ | 🚀 အစိမ်းပြားနင်းရင် အမြင့်ကြီးခုန်မယ်!</div>
+  <div id="hint">Space / နှိပ်ပြီး ခုန်ပါ (၂ ဆင့်ခုန်ရ) | 🔺ဆူးချွန် ⚙️လွှဝိုင်း 🛸လှိုင်းစီးDrone ⚡Laser တွေကို ရှောင်ပါ!</div>
 
   <div id="shop-modal">
     <div class="shop-card">
@@ -250,12 +243,14 @@
     const tabShapes = document.getElementById("tab-shapes");
     const gameOverOverlay = document.getElementById("gameover-overlay");
     const finalScoreText = document.getElementById("final-score-text");
+    const reviveLeftText = document.getElementById("revive-left-text");
     const reviveBtn = document.getElementById("revive-btn");
     const restartBtn = document.getElementById("restart-btn");
 
-    const REVIVE_COST = 50;
+    // --- 1. Core Configs ---
+    const REVIVE_COSTS = [500, 1500, 3000]; // တစ်ပွဲ ၃ ကြိမ်ကန့်သတ်
+    const MAX_SPEED = 13.5;
 
-    // --- 1. Upgrades & Shapes Config ---
     const UPGRADE_CFG = {
       magnet: {
         name: "🧲 Coin Magnet", maxLv: 5,
@@ -311,19 +306,62 @@
       { threshold: 100000, name: "🌈 RAINBOW", color: "RAINBOW" }
     ];
 
-    // --- 2. Web Audio API ---
+    const ZONES = [
+      { name: "🌆 CYBER CITY",   color: "#38bdf8" },
+      { name: "🌄 SYNTHWAVE",    color: "#f97316" },
+      { name: "☣️ TOXIC MATRIX", color: "#22c55e" },
+      { name: "🌋 CRIMSON CORE", color: "#ef4444" },
+      { name: "🌌 SPACE WARP",   color: "#c084fc" }
+    ];
+
+    // --- 2. Web Audio API + Synthwave BGM Engine ---
     let audioCtx = null, isMuted = false;
+    let bgmStep = 0, bgmTimer = 0;
+    const BASS_NOTES = [110, 110, 130.8, 110, 87.3, 87.3, 98, 130.8]; // A2 Synth Bass
+    const LEAD_NOTES = [440, 0, 523.25, 659.25, 587.3, 0, 523.25, 392, 440, 0, 659.25, 784, 659.25, 523.25, 440, 0];
+
     muteBtn.onclick = (e) => {
       e.stopPropagation();
       isMuted = !isMuted;
       muteBtn.innerText = isMuted ? "🔇" : "🔊";
     };
+
     function initAudio() {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
       } catch (e) {}
     }
+
+    function playBgmStep() {
+      if (!audioCtx || isMuted || !gameRunning || gameOver || isShopOpen) return;
+      try {
+        const now = audioCtx.currentTime;
+        // Bassline
+        const bassFreq = BASS_NOTES[bgmStep % BASS_NOTES.length];
+        const bOsc = audioCtx.createOscillator(), bGain = audioCtx.createGain();
+        bOsc.type = "sawtooth";
+        bOsc.frequency.setValueAtTime(bassFreq, now);
+        bGain.gain.setValueAtTime(0.045, now);
+        bGain.gain.exponentialRampToValueAtTime(0.004, now + 0.14);
+        bOsc.connect(bGain); bGain.connect(audioCtx.destination);
+        bOsc.start(now); bOsc.stop(now + 0.14);
+
+        // Synth Melody
+        const leadFreq = LEAD_NOTES[bgmStep % LEAD_NOTES.length];
+        if (leadFreq > 0) {
+          const lOsc = audioCtx.createOscillator(), lGain = audioCtx.createGain();
+          lOsc.type = "triangle";
+          lOsc.frequency.setValueAtTime(leadFreq, now);
+          lGain.gain.setValueAtTime(0.032, now);
+          lGain.gain.exponentialRampToValueAtTime(0.003, now + 0.13);
+          lOsc.connect(lGain); lGain.connect(audioCtx.destination);
+          lOsc.start(now); lOsc.stop(now + 0.13);
+        }
+        bgmStep++;
+      } catch (e) {}
+    }
+
     function playSound(type) {
       if (!audioCtx || isMuted) return;
       try {
@@ -373,8 +411,6 @@
       try {
         const raw = localStorage.getItem("neonDashUpgradesV6");
         if (raw) return JSON.parse(raw);
-        const old = localStorage.getItem("neonDashUpgrades");
-        if (old) { const o = JSON.parse(old); return { magnet: o.magnet ? 1 : 0, shield: o.startShield ? 1 : 0, coins: o.doubleCoins ? 1 : 0 }; }
       } catch (e) {}
       return { magnet: 0, shield: 0, coins: 0 };
     }
@@ -390,39 +426,30 @@
     highScoreEl.innerText = highScore.toLocaleString();
     coinWalletEl.innerText = totalCoins.toLocaleString();
 
-    let lives = START_LIVES, currentTierIndex = 0, currentZone = 0, isRainbowMode = false;
-    let speed = 6, frame = 0, gridOffset = 0, shakeTimer = 0;
+    let lives = START_LIVES, revivesUsed = 0;
+    let currentTierIndex = 0, currentZone = 0, isRainbowMode = false;
+    let speed = 6.2, frame = 0, gridOffset = 0, shakeTimer = 0;
 
-    // --- 4. Dynamic Zone Background Props ---
+    // Background Props
     const stars = Array.from({ length: 42 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * (GROUND_Y - 15),
-      size: Math.random() * 2 + 1,
-      speedFactor: Math.random() * 0.4 + 0.15
+      x: Math.random() * canvas.width, y: Math.random() * (GROUND_Y - 15),
+      size: Math.random() * 2 + 1, speedFactor: Math.random() * 0.4 + 0.15
     }));
-
-    // Cyber City Buildings (Parallax)
     const buildings = [];
     let bx = 0;
     while (bx < canvas.width + 120) {
-      const bw = 38 + Math.random() * 44;
-      const bh = 65 + Math.random() * 115;
+      const bw = 38 + Math.random() * 44, bh = 65 + Math.random() * 115;
       buildings.push({ x: bx, w: bw, h: bh, winSeed: Math.floor(Math.random() * 100) });
       bx += bw + 6;
     }
-
-    // Synthwave Mountains (Parallax)
     const mountains = Array.from({ length: 7 }, (_, i) => ({
-      x: i * 140,
-      w: 180 + Math.random() * 70,
-      h: 75 + Math.random() * 65
+      x: i * 140, w: 180 + Math.random() * 70, h: 75 + Math.random() * 65
     }));
-
-    // Deep Space Speed Lines
+    const matrixCols = Array.from({ length: 24 }, (_, i) => ({
+      x: i * 30 + 10, y: Math.random() * GROUND_Y, spd: 2 + Math.random() * 3
+    }));
     const speedLines = Array.from({ length: 14 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * (GROUND_Y - 10),
-      len: 28 + Math.random() * 55
+      x: Math.random() * canvas.width, y: Math.random() * (GROUND_Y - 10), len: 28 + Math.random() * 55
     }));
 
     const player = {
@@ -465,20 +492,20 @@
     }
 
     function updateZone(announce = true) {
-      const newZone = score >= 3000 ? 2 : score >= 1000 ? 1 : 0;
-      const labels = ["🌆 CYBER CITY", "🌄 SYNTHWAVE", "🌌 SPACE WARP"];
-      const colors = ["#38bdf8", "#f97316", "#c084fc"];
-      if (newZone !== currentZone && announce && gameRunning) {
+      const zoneIdx = Math.floor(score / 1000) % ZONES.length;
+      const isOverdrive = score >= 5000;
+      const z = ZONES[zoneIdx];
+      if (zoneIdx !== currentZone && announce && gameRunning) {
         playSound("evolve");
-        spawnFloatingText(canvas.width / 2, 70, `ZONE: ${labels[newZone]}!`, colors[newZone]);
+        spawnFloatingText(canvas.width / 2, 70, `ZONE: ${z.name}${isOverdrive ? " ⚡" : ""}!`, z.color);
       }
-      currentZone = newZone;
-      zoneBadgeEl.innerText = labels[newZone];
-      zoneBadgeEl.style.borderColor = colors[newZone];
-      zoneBadgeEl.style.color = colors[newZone];
+      currentZone = zoneIdx;
+      zoneBadgeEl.innerText = z.name + (isOverdrive ? " ⚡" : "");
+      zoneBadgeEl.style.borderColor = z.color;
+      zoneBadgeEl.style.color = z.color;
     }
 
-    // --- 5. Shop UI ---
+    // --- 4. Shop UI ---
     function renderShop() {
       shopCoinsEl.innerText = totalCoins.toLocaleString();
       tabUpgrades.classList.toggle("active", activeShopTab === "upgrades");
@@ -577,24 +604,46 @@
       }
     }
 
+    // --- 5. Revive System (Max 3 per run: 500 -> 1500 -> 3000) ---
     function triggerGameOver() {
       gameOver = true; playSound("gameover");
       spawnParticles(player.x + 18, player.y + 18, "#f43f5e", 28);
       finalScoreText.innerText = `Score: ${score.toLocaleString()}  |  🪙 ${totalCoins.toLocaleString()}`;
-      if (totalCoins >= REVIVE_COST) { reviveBtn.disabled = false; reviveBtn.innerText = `⚡ ပြန်ရှင်မယ် (${REVIVE_COST} 🪙)`; }
-      else { reviveBtn.disabled = true; reviveBtn.innerText = `🪙 မလောက်သေးပါ (${REVIVE_COST} လို)`; }
+
+      const left = REVIVE_COSTS.length - revivesUsed;
+      if (left <= 0) {
+        reviveLeftText.innerText = "ဒီပွဲအတွက် ပြန်ရှင်ခွင့် ကုန်သွားပါပြီ (3/3)";
+        reviveBtn.disabled = true;
+        reviveBtn.innerText = "🚫 ပြန်ရှင်ခွင့်ကုန်ပြီ";
+      } else {
+        const nextCost = REVIVE_COSTS[revivesUsed];
+        reviveLeftText.innerText = `ပြန်ရှင်ခွင့်: ${left} ကြိမ်ကျန်`;
+        if (totalCoins >= nextCost) {
+          reviveBtn.disabled = false;
+          reviveBtn.innerText = `⚡ ပြန်ရှင်မယ် (${nextCost.toLocaleString()} 🪙)`;
+        } else {
+          reviveBtn.disabled = true;
+          reviveBtn.innerText = `🪙 မလောက်ပါ (${nextCost.toLocaleString()} လို)`;
+        }
+      }
       gameOverOverlay.classList.add("show");
     }
 
     function reviveGame() {
-      if (totalCoins < REVIVE_COST || !gameOver) return;
-      initAudio(); totalCoins -= REVIVE_COST; updateCoinsUI();
+      if (revivesUsed >= REVIVE_COSTS.length || !gameOver) return;
+      const cost = REVIVE_COSTS[revivesUsed];
+      if (totalCoins < cost) return;
+      initAudio();
+      totalCoins -= cost;
+      revivesUsed++;
+      updateCoinsUI();
+
       lives = 1; updateHeartsUI();
       player.y = GROUND_Y - player.h; player.dy = 0; player.jumpsLeft = 2; player.angle = 0;
       player.invincibleTimer = 120; obstacles = [];
       gameOver = false; gameOverOverlay.classList.remove("show");
       playSound("revive");
-      spawnFloatingText(player.x + 18, player.y - 16, "⚡ REVIVED!", "#facc15");
+      spawnFloatingText(player.x + 18, player.y - 16, `⚡ REVIVED (${revivesUsed}/3)!`, "#facc15");
       spawnParticles(player.x + 18, player.y + 18, "#facc15", 24);
     }
 
@@ -603,11 +652,12 @@
       player.y = GROUND_Y - player.h; player.dy = 0; player.jumpsLeft = 2; player.angle = 0;
       player.shieldCount = upgrades.shield >= 1 ? 1 : 0;
       player.magnetTimer = 0; player.invincibleTimer = 0;
-      lives = START_LIVES; updateHeartsUI(); updateStatusPills();
+      lives = START_LIVES; revivesUsed = 0;
+      updateHeartsUI(); updateStatusPills();
       obstacles = []; platforms = []; jumpPads = [];
       coins = []; shields = []; magnetPickups = []; heartPickups = [];
       particles = []; trails = []; floatingTexts = [];
-      score = 0; speed = 6; frame = 0; shakeTimer = 0;
+      score = 0; speed = 6.2; frame = 0; shakeTimer = 0; bgmStep = 0; bgmTimer = 0;
       gameOver = false; gameRunning = true;
       scoreEl.innerText = 0;
       updateColorTier(false);
@@ -644,7 +694,7 @@
       updateZone(true);
     }
 
-    // --- 6. Shape & Heart Drawing ---
+    // --- 6. Player Shapes & Heart ---
     function drawPlayerShape(shapeId, w, h, fillStyle, strokeHighlight) {
       const hw = w / 2, hh = h / 2;
       ctx.fillStyle = fillStyle;
@@ -725,8 +775,16 @@
         if (player.magnetTimer % 15 === 0 || player.magnetTimer === 0) updateStatusPills();
       }
 
+      // BGM Beat Scheduler (ဂိမ်းမြန်လေ စည်းချက်နည်းနည်းလိုက်မြန်မယ်)
+      const beatInterval = Math.max(7, Math.floor(13 - (speed - 6) * 0.65));
+      bgmTimer++;
+      if (bgmTimer >= beatInterval) {
+        bgmTimer = 0;
+        playBgmStep();
+      }
+
       // Parallax Background Updates
-      const starMult = currentZone === 2 ? 2.4 : 1;
+      const starMult = currentZone === 4 ? 2.5 : 1;
       stars.forEach(s => {
         s.x -= speed * s.speedFactor * starMult;
         if (s.x < 0) { s.x = canvas.width; s.y = Math.random() * (GROUND_Y - 15); }
@@ -735,25 +793,20 @@
       if (currentZone === 0) {
         buildings.forEach(b => {
           b.x -= speed * 0.25;
-          if (b.x + b.w < 0) {
-            const maxRight = Math.max(...buildings.map(o => o.x + o.w));
-            b.x = maxRight + 6;
-            b.h = 65 + Math.random() * 115;
-          }
+          if (b.x + b.w < 0) { b.x = Math.max(...buildings.map(o => o.x + o.w)) + 6; b.h = 65 + Math.random() * 115; }
         });
-      } else if (currentZone === 1) {
-        mountains.forEach(m => {
-          m.x -= speed * 0.3;
-          if (m.x + m.w < 0) m.x = canvas.width + 20;
-        });
+      } else if (currentZone === 1 || currentZone === 3) {
+        mountains.forEach(m => { m.x -= speed * 0.3; if (m.x + m.w < 0) m.x = canvas.width + 20; });
       } else if (currentZone === 2) {
+        matrixCols.forEach(c => { c.y += c.spd; if (c.y > GROUND_Y) c.y = -20; });
+      } else if (currentZone === 4) {
         speedLines.forEach(l => {
           l.x -= speed * 2.2;
           if (l.x + l.len < 0) { l.x = canvas.width + Math.random() * 100; l.y = Math.random() * (GROUND_Y - 10); }
         });
       }
 
-      if (frame % 300 === 0 && speed < 14) speed += 0.5;
+      if (frame % 260 === 0 && speed < MAX_SPEED) speed = Math.min(MAX_SPEED, speed + 0.45);
       if (frame % 6 === 0) addScore(1);
 
       if (frame % 2 === 0) {
@@ -770,112 +823,123 @@
       player.y += player.dy;
       let onSurface = false;
 
-      // Floating Platforms (အပေါ်ကနေ ဆင်းနင်းမှ တင်နေမယ်၊ အောက်ကနေ ဖြတ်ခုန်တက်လို့ရ)
       for (let i = platforms.length - 1; i >= 0; i--) {
         let pl = platforms[i];
         pl.x -= speed;
         if (
-          player.dy >= 0 &&
-          prevBottom <= pl.y + 8 &&
-          player.y + player.h >= pl.y &&
-          player.x + player.w - 6 > pl.x &&
-          player.x + 6 < pl.x + pl.w
+          player.dy >= 0 && prevBottom <= pl.y + 8 && player.y + player.h >= pl.y &&
+          player.x + player.w - 6 > pl.x && player.x + 6 < pl.x + pl.w
         ) {
-          player.y = pl.y - player.h;
-          player.dy = 0;
-          player.jumpsLeft = 2;
-          player.angle = 0;
-          onSurface = true;
+          player.y = pl.y - player.h; player.dy = 0; player.jumpsLeft = 2; player.angle = 0; onSurface = true;
         }
         if (pl.x + pl.w < 0) platforms.splice(i, 1);
       }
 
       if (player.y + player.h >= GROUND_Y) {
-        player.y = GROUND_Y - player.h;
-        player.dy = 0; player.jumpsLeft = 2; player.angle = 0;
-        onSurface = true;
+        player.y = GROUND_Y - player.h; player.dy = 0; player.jumpsLeft = 2; player.angle = 0; onSurface = true;
       }
       if (!onSurface) player.angle += 0.14;
 
-      // --- Spawners ---
-      const hasRecentGroundObj = (minDist) => {
-        const nearObs = obstacles.some(o => o.x > canvas.width - minDist);
-        const nearPad = jumpPads.some(j => j.x > canvas.width - minDist);
-        return nearObs || nearPad;
-      };
+      // --- Spawners (4 Distinct Enemies + Combos) ---
+      const hasRecentGroundObj = (minDist) =>
+        obstacles.some(o => o.x > canvas.width - minDist) || jumpPads.some(j => j.x > canvas.width - minDist);
 
-      // Obstacles & Drones
-      const spawnRate = Math.max(54, Math.floor(94 - speed * 3));
-      if (frame % spawnRate === 0 && !hasRecentGroundObj(95)) {
-        if (score >= 80 && Math.random() < 0.35) {
-          obstacles.push({ type: "drone", x: canvas.width, y: GROUND_Y - 72, w: 36, h: 22 });
+      const spawnRate = Math.max(46, Math.floor(86 - speed * 3));
+      if (frame % spawnRate === 0 && !hasRecentGroundObj(105)) {
+        const r = Math.random();
+        if (score >= 120 && r < 0.28) {
+          // 1. Swooping Drone (လှိုင်းစီး Drone)
+          obstacles.push({
+            type: "drone", x: canvas.width, baseY: GROUND_Y - 82, y: GROUND_Y - 82,
+            w: 38, h: 22, phase: Math.random() * Math.PI * 2
+          });
+        } else if (score >= 220 && r < 0.52) {
+          // 2. Spinning Sawblade (လည်နေတဲ့ လွှဝိုင်း)
+          obstacles.push({
+            type: "saw", x: canvas.width, y: GROUND_Y - 34, w: 34, h: 34, rot: 0
+          });
+        } else if (score >= 350 && r < 0.72) {
+          // 3. Tall Laser Pillar (Double Jump မှလွတ်မယ်)
+          obstacles.push({
+            type: "laser", x: canvas.width, y: GROUND_Y - 86, w: 18, h: 86
+          });
         } else {
-          const h = 30 + Math.random() * 34;
-          obstacles.push({ type: "ground", x: canvas.width, y: GROUND_Y - h, w: 24 + Math.random() * 14, h });
+          // 4. Neon Spikes (ဆူးချွန် ၁ ချောင်းမှ ၃ ချောင်းတွဲ)
+          const count = score > 300 ? (Math.random() < 0.5 ? 2 : 3) : (Math.random() < 0.5 ? 1 : 2);
+          obstacles.push({
+            type: "spike", x: canvas.width, y: GROUND_Y - 32, w: count * 22, h: 32, count
+          });
         }
       }
 
-      // Floating Platforms (စင်ပေါ်မှာ ရွှေတန်း ၃ ပြားပါ တန်းချပေးမယ်)
-      if (frame % 190 === 0) {
-        const pw = 115 + Math.random() * 65;
-        const py = GROUND_Y - (75 + Math.random() * 55);
+      // Floating Platforms (Score 500+ မှာ စင်ပေါ် ဆူးချွန်တစ်ခါတလေ ပါလာမယ်)
+      if (frame % 195 === 0) {
+        const pw = 125 + Math.random() * 65;
+        const py = GROUND_Y - (78 + Math.random() * 52);
         platforms.push({ x: canvas.width + 20, y: py, w: pw, h: 12 });
-        for (let k = 0; k < 3; k++) {
-          coins.push({ x: canvas.width + 45 + k * 34, y: py - 22, r: 10 });
+        if (score >= 500 && Math.random() < 0.4) {
+          obstacles.push({ type: "spike", x: canvas.width + 20 + pw / 2 - 11, y: py - 24, w: 22, h: 24, count: 1 });
+          coins.push({ x: canvas.width + 42, y: py - 22, r: 10 });
+          coins.push({ x: canvas.width + pw - 2, y: py - 22, r: 10 });
+        } else {
+          for (let k = 0; k < 3; k++) coins.push({ x: canvas.width + 45 + k * 34, y: py - 22, r: 10 });
         }
       }
 
-      // Jump Pad (မြေပြင်ပေါ် အစိမ်းရောင်ခုန်ပြား + လေပေါ်ရွှေအကွေး)
-      if (frame % 310 === 0 && !hasRecentGroundObj(120)) {
+      // Jump Pad
+      if (frame % 315 === 0 && !hasRecentGroundObj(125)) {
         const jx = canvas.width + 10;
         jumpPads.push({ x: jx, y: GROUND_Y - 12, w: 42, h: 12, used: false });
-        // ခုန်တက်သွားရင် ကောက်မိမယ့် လေပေါ်ရွှေ ၃ ပြား
         coins.push({ x: jx + 95,  y: GROUND_Y - 155, r: 10 });
         coins.push({ x: jx + 145, y: GROUND_Y - 180, r: 10 });
         coins.push({ x: jx + 195, y: GROUND_Y - 155, r: 10 });
       }
 
-      // Regular Coins
       if (frame % 115 === 0) coins.push({ x: canvas.width, y: GROUND_Y - 45 - Math.random() * 85, r: 10 });
 
       const maxShields = upgrades.shield >= 4 ? 2 : 1;
-      const shieldInterval = upgrades.shield >= 2 ? 360 : 500;
+      const shieldInterval = upgrades.shield >= 2 ? 380 : 520;
       if (frame % shieldInterval === 0 && player.shieldCount < maxShields) {
         shields.push({ x: canvas.width, y: GROUND_Y - 90 - Math.random() * 50, r: 12 });
       }
       if (upgrades.magnet >= 1 && frame % 540 === 0) {
         magnetPickups.push({ x: canvas.width, y: GROUND_Y - 85 - Math.random() * 60, r: 13 });
       }
-      if (frame % 620 === 0) heartPickups.push({ x: canvas.width, y: GROUND_Y - 85 - Math.random() * 65, size: 22 });
+      // Score များလာလေ အသဲအပို ထွက်နှုန်း ရှားသွားမယ်
+      const heartInterval = score > 1500 ? 950 : score > 600 ? 780 : 640;
+      if (frame % heartInterval === 0) heartPickups.push({ x: canvas.width, y: GROUND_Y - 85 - Math.random() * 65, size: 22 });
 
       const px = player.x + player.w / 2, py = player.y + player.h / 2;
 
-      // Jump Pad Trigger
+      // Jump Pads
       for (let i = jumpPads.length - 1; i >= 0; i--) {
-        let jp = jumpPads[i];
-        jp.x -= speed;
-        if (
-          !jp.used &&
-          player.x + player.w > jp.x && player.x < jp.x + jp.w &&
-          player.y + player.h >= jp.y - 4 && player.y + player.h <= GROUND_Y + 4
-        ) {
-          jp.used = true;
-          player.dy = -16.2; // Super Boost Jump!
-          player.jumpsLeft = 2;
-          playSound("boost");
+        let jp = jumpPads[i]; jp.x -= speed;
+        if (!jp.used && player.x + player.w > jp.x && player.x < jp.x + jp.w && player.y + player.h >= jp.y - 4 && player.y + player.h <= GROUND_Y + 4) {
+          jp.used = true; player.dy = -16.2; player.jumpsLeft = 2; playSound("boost");
           spawnFloatingText(px, player.y - 12, "🚀 SUPER JUMP!", "#4ade80");
           spawnParticles(jp.x + jp.w / 2, jp.y, "#4ade80", 16);
         }
         if (jp.x + jp.w < 0) jumpPads.splice(i, 1);
       }
 
-      // Obstacles Collision
+      // Obstacles Update & Collision
       for (let i = obstacles.length - 1; i >= 0; i--) {
         let obs = obstacles[i];
-        obs.x -= obs.type === "drone" ? speed * 1.15 : speed;
+        if (obs.type === "drone") {
+          obs.x -= speed * 1.1;
+          obs.phase += 0.085;
+          obs.y = obs.baseY + Math.sin(obs.phase) * 24;
+        } else if (obs.type === "saw") {
+          obs.x -= speed * 1.18;
+          obs.rot -= 0.24;
+        } else {
+          obs.x -= speed;
+        }
+
+        const pad = obs.type === "spike" ? 6 : 4;
         if (
-          player.x < obs.x + obs.w - 4 && player.x + player.w - 4 > obs.x &&
-          player.y < obs.y + obs.h - 4 && player.y + player.h - 4 > obs.y
+          player.x + pad < obs.x + obs.w - pad && player.x + player.w - pad > obs.x + pad &&
+          player.y + pad < obs.y + obs.h - pad && player.y + player.h - pad > obs.y + pad
         ) {
           if (player.invincibleTimer > 0) {
           } else if (player.shieldCount > 0) {
@@ -897,7 +961,7 @@
             continue;
           }
         }
-        if (obs.x + obs.w < 0) obstacles.splice(i, 1);
+        if (obs.x + obs.w < -20) obstacles.splice(i, 1);
       }
 
       // Coins + Magnet
@@ -918,7 +982,6 @@
         if (c.x + c.r < 0) coins.splice(i, 1);
       }
 
-      // Pickups
       for (let i = shields.length - 1; i >= 0; i--) {
         let s = shields[i]; s.x -= speed;
         if (Math.hypot(px - s.x, py - s.y) < player.w / 2 + s.r) {
@@ -965,94 +1028,109 @@
       }
     }
 
-    // --- 8. Dynamic Zone Background Renderer ---
+    // --- 8. 5 Dynamic Zones Renderer ---
     function drawZoneBackground() {
       const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-      if (currentZone === 0) {
-        // Cyber City
-        sky.addColorStop(0, "#070b14");
-        sky.addColorStop(1, "#1e1b4b");
-      } else if (currentZone === 1) {
-        // Synthwave Sunset
-        sky.addColorStop(0, "#1a0b2e");
-        sky.addColorStop(0.65, "#4c1d95");
-        sky.addColorStop(1, "#c2410c");
-      } else {
-        // Deep Space Warp
-        sky.addColorStop(0, "#02040a");
-        sky.addColorStop(1, "#0f0728");
-      }
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+      if (currentZone === 0) { sky.addColorStop(0, "#070b14"); sky.addColorStop(1, "#1e1b4b"); }
+      else if (currentZone === 1) { sky.addColorStop(0, "#1a0b2e"); sky.addColorStop(0.65, "#4c1d95"); sky.addColorStop(1, "#c2410c"); }
+      else if (currentZone === 2) { sky.addColorStop(0, "#02140a"); sky.addColorStop(1, "#064e3b"); }
+      else if (currentZone === 3) { sky.addColorStop(0, "#1c0505"); sky.addColorStop(1, "#7f1d1d"); }
+      else { sky.addColorStop(0, "#02040a"); sky.addColorStop(1, "#0f0728"); }
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, canvas.width, GROUND_Y);
 
-      // Ground dark base
-      ctx.fillStyle = currentZone === 1 ? "#1a0926" : "#070b14";
+      ctx.fillStyle = currentZone === 1 ? "#1a0926" : currentZone === 2 ? "#02140a" : currentZone === 3 ? "#1c0505" : "#070b14";
       ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
 
-      // Stars (Space Warp မှာ ရှည်မျောမျော လိုင်းလေးတွေဖြစ်မယ်)
-      ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
       stars.forEach(s => {
-        if (currentZone === 2) ctx.fillRect(s.x, s.y, s.size * 6, 1.5);
+        if (currentZone === 4) ctx.fillRect(s.x, s.y, s.size * 6, 1.5);
         else ctx.fillRect(s.x, s.y, s.size, s.size);
       });
 
       if (currentZone === 0) {
-        // Cyber City Skyline
         buildings.forEach(b => {
           const by = GROUND_Y - b.h;
-          ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-          ctx.fillRect(b.x, by, b.w, b.h);
-          ctx.strokeStyle = "rgba(56, 189, 248, 0.18)";
-          ctx.lineWidth = 1;
-          ctx.strokeRect(b.x, by, b.w, b.h);
-          // Tiny lit neon windows
+          ctx.fillStyle = "rgba(15, 23, 42, 0.85)"; ctx.fillRect(b.x, by, b.w, b.h);
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.18)"; ctx.lineWidth = 1; ctx.strokeRect(b.x, by, b.w, b.h);
           ctx.fillStyle = "rgba(56, 189, 248, 0.3)";
-          for (let wy = by + 10; wy < GROUND_Y - 12; wy += 14) {
-            for (let wx = b.x + 7; wx < b.x + b.w - 10; wx += 12) {
+          for (let wy = by + 10; wy < GROUND_Y - 12; wy += 14)
+            for (let wx = b.x + 7; wx < b.x + b.w - 10; wx += 12)
               if ((wx + wy + b.winSeed) % 3 !== 0) ctx.fillRect(wx, wy, 5, 6);
-            }
-          }
         });
-      } else if (currentZone === 1) {
-        // Retro Synthwave Sun
-        const sunGrad = ctx.createLinearGradient(0, 95, 0, 225);
-        sunGrad.addColorStop(0, "#fde047");
-        sunGrad.addColorStop(1, "#f43f5e");
-        ctx.fillStyle = sunGrad;
-        ctx.beginPath();
-        ctx.arc(canvas.width * 0.72, 165, 58, 0, Math.PI * 2);
-        ctx.fill();
-        // Horizontal sun stripes
-        ctx.fillStyle = "#4c1d95";
-        for (let sy = 162; sy < 225; sy += 10) ctx.fillRect(canvas.width * 0.72 - 60, sy, 120, 3);
-
-        // Mountain Silhouettes
+      } else if (currentZone === 1 || currentZone === 3) {
+        if (currentZone === 1) {
+          const sunGrad = ctx.createLinearGradient(0, 95, 0, 225);
+          sunGrad.addColorStop(0, "#fde047"); sunGrad.addColorStop(1, "#f43f5e");
+          ctx.fillStyle = sunGrad; ctx.beginPath(); ctx.arc(canvas.width * 0.72, 165, 58, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#4c1d95";
+          for (let sy = 162; sy < 225; sy += 10) ctx.fillRect(canvas.width * 0.72 - 60, sy, 120, 3);
+        }
         mountains.forEach(m => {
-          ctx.fillStyle = "rgba(24, 12, 46, 0.9)";
-          ctx.beginPath();
-          ctx.moveTo(m.x, GROUND_Y);
-          ctx.lineTo(m.x + m.w / 2, GROUND_Y - m.h);
-          ctx.lineTo(m.x + m.w, GROUND_Y);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = "rgba(244, 63, 94, 0.35)";
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
+          ctx.fillStyle = currentZone === 3 ? "rgba(45, 10, 10, 0.92)" : "rgba(24, 12, 46, 0.9)";
+          ctx.beginPath(); ctx.moveTo(m.x, GROUND_Y); ctx.lineTo(m.x + m.w / 2, GROUND_Y - m.h); ctx.lineTo(m.x + m.w, GROUND_Y); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = currentZone === 3 ? "rgba(249, 115, 22, 0.45)" : "rgba(244, 63, 94, 0.35)";
+          ctx.lineWidth = 1.5; ctx.stroke();
         });
       } else if (currentZone === 2) {
-        // Space Warp Speed Lines
-        ctx.strokeStyle = "rgba(192, 132, 252, 0.32)";
-        ctx.lineWidth = 1.5;
-        speedLines.forEach(l => {
-          ctx.beginPath();
-          ctx.moveTo(l.x, l.y);
-          ctx.lineTo(l.x + l.len, l.y);
-          ctx.stroke();
+        // Toxic Matrix Digital Rain
+        ctx.fillStyle = "rgba(34, 197, 94, 0.35)";
+        ctx.font = "12px monospace";
+        matrixCols.forEach(c => {
+          ctx.fillText("10", c.x, c.y);
+          ctx.fillText("01", c.x, c.y - 16);
         });
+      } else if (currentZone === 4) {
+        ctx.strokeStyle = "rgba(192, 132, 252, 0.35)"; ctx.lineWidth = 1.5;
+        speedLines.forEach(l => { ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(l.x + l.len, l.y); ctx.stroke(); });
       }
     }
 
-    // --- 9. Draw Loop ---
+    // --- 9. 4 Distinct Enemy Renderers ---
+    function drawObstacle(obs) {
+      if (obs.type === "spike") {
+        const sw = obs.w / obs.count;
+        ctx.fillStyle = "#f43f5e"; ctx.shadowBlur = 12; ctx.shadowColor = "#f43f5e";
+        for (let k = 0; k < obs.count; k++) {
+          const sx = obs.x + k * sw;
+          ctx.beginPath();
+          ctx.moveTo(sx, obs.y + obs.h);
+          ctx.lineTo(sx + sw / 2, obs.y);
+          ctx.lineTo(sx + sw, obs.y + obs.h);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.65)"; ctx.lineWidth = 1.2; ctx.stroke();
+        }
+      } else if (obs.type === "saw") {
+        const cx = obs.x + obs.w / 2, cy = obs.y + obs.h / 2, r = obs.w / 2;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(obs.rot);
+        ctx.fillStyle = "#fb923c"; ctx.shadowBlur = 14; ctx.shadowColor = "#f97316";
+        ctx.beginPath();
+        const teeth = 10;
+        for (let i = 0; i < teeth * 2; i++) {
+          const rad = i % 2 === 0 ? r : r * 0.65;
+          const a = (i * Math.PI) / teeth;
+          const x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#090d16"; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else if (obs.type === "drone") {
+        const cx = obs.x + obs.w / 2, cy = obs.y + obs.h / 2;
+        ctx.fillStyle = "#c084fc"; ctx.shadowBlur = 14; ctx.shadowColor = "#c084fc";
+        ctx.beginPath(); ctx.ellipse(cx, cy, obs.w / 2, obs.h / 2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f43f5e"; ctx.beginPath(); ctx.arc(cx - 8, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(cx - 12, cy - 8); ctx.lineTo(cx + 12, cy - 8); ctx.stroke();
+      } else if (obs.type === "laser") {
+        ctx.fillStyle = "#475569"; ctx.fillRect(obs.x, obs.y + obs.h - 10, obs.w, 10);
+        ctx.fillStyle = "#ef4444"; ctx.shadowBlur = 18; ctx.shadowColor = "#ef4444";
+        ctx.fillRect(obs.x + 4, obs.y, obs.w - 8, obs.h - 8);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(obs.x + 7, obs.y, obs.w - 14, obs.h - 8);
+      }
+      ctx.shadowBlur = 0;
+    }
+
     function draw() {
       const activeColor = getActiveColor();
       if (isRainbowMode) {
@@ -1067,9 +1145,7 @@
 
       drawZoneBackground();
 
-      // Ground Neon Grid
-      ctx.strokeStyle = activeColor;
-      ctx.globalAlpha = 0.24; ctx.lineWidth = 1;
+      ctx.strokeStyle = activeColor; ctx.globalAlpha = 0.24; ctx.lineWidth = 1;
       for (let x = -gridOffset; x < canvas.width; x += 40) {
         ctx.beginPath(); ctx.moveTo(x, GROUND_Y); ctx.lineTo(x - 25, canvas.height); ctx.stroke();
       }
@@ -1078,48 +1154,32 @@
       ctx.strokeStyle = activeColor; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(0, GROUND_Y); ctx.lineTo(canvas.width, GROUND_Y); ctx.stroke();
 
-      // Floating Platforms (လေပေါ်စင်)
       platforms.forEach(pl => {
-        ctx.fillStyle = "#1e293b";
-        ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-        ctx.fillStyle = "#38bdf8";
-        ctx.shadowBlur = 10; ctx.shadowColor = "#38bdf8";
-        ctx.fillRect(pl.x, pl.y, pl.w, 3);
-        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#1e293b"; ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+        ctx.fillStyle = "#38bdf8"; ctx.shadowBlur = 10; ctx.shadowColor = "#38bdf8";
+        ctx.fillRect(pl.x, pl.y, pl.w, 3); ctx.shadowBlur = 0;
       });
 
-      // Jump Pads (ခုန်အားမြှင့်ပြား)
       jumpPads.forEach(jp => {
-        ctx.fillStyle = "#22c55e";
-        ctx.shadowBlur = 14; ctx.shadowColor = "#4ade80";
-        ctx.fillRect(jp.x, jp.y, jp.w, jp.h);
-        ctx.shadowBlur = 0;
-        // Upward arrows on pad
+        ctx.fillStyle = "#22c55e"; ctx.shadowBlur = 14; ctx.shadowColor = "#4ade80";
+        ctx.fillRect(jp.x, jp.y, jp.w, jp.h); ctx.shadowBlur = 0;
         ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(jp.x + 12, jp.y + 8); ctx.lineTo(jp.x + 21, jp.y + 3); ctx.lineTo(jp.x + 30, jp.y + 8);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(jp.x + 12, jp.y + 8); ctx.lineTo(jp.x + 21, jp.y + 3); ctx.lineTo(jp.x + 30, jp.y + 8); ctx.stroke();
       });
 
-      // Trails
       trails.forEach(t => {
         ctx.save(); ctx.translate(t.x + player.w / 2, t.y + player.h / 2); ctx.rotate(t.angle);
-        ctx.globalAlpha = t.alpha;
-        drawPlayerShape(t.shape, player.w, player.h, t.color, false);
-        ctx.restore();
+        ctx.globalAlpha = t.alpha; drawPlayerShape(t.shape, player.w, player.h, t.color, false); ctx.restore();
       });
       ctx.globalAlpha = 1;
 
       const px = player.x + player.w / 2, py = player.y + player.h / 2;
-
       if (player.magnetTimer > 0) {
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.45)"; ctx.lineWidth = 2;
-        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.45)"; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
         ctx.beginPath(); ctx.arc(px, py, 34 + Math.sin(Date.now() / 100) * 3, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
       }
 
-      // Player
       const showPlayer = player.invincibleTimer === 0 || Math.floor(player.invincibleTimer / 5) % 2 === 0;
       if (showPlayer) {
         ctx.save(); ctx.translate(px, py); ctx.rotate(player.angle);
@@ -1135,45 +1195,26 @@
       }
 
       if (player.shieldCount > 0) {
-        ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3;
-        ctx.shadowBlur = 12; ctx.shadowColor = "#4ade80";
+        ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3; ctx.shadowBlur = 12; ctx.shadowColor = "#4ade80";
         ctx.beginPath(); ctx.arc(px, py, 27, 0, Math.PI * 2); ctx.stroke();
-        if (player.shieldCount >= 2) {
-          ctx.strokeStyle = "#86efac"; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(px, py, 33, 0, Math.PI * 2); ctx.stroke();
-        }
+        if (player.shieldCount >= 2) { ctx.strokeStyle = "#86efac"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, 33, 0, Math.PI * 2); ctx.stroke(); }
         ctx.shadowBlur = 0;
       }
 
-      // Obstacles
-      obstacles.forEach(obs => {
-        if (obs.type === "drone") {
-          ctx.fillStyle = "#c084fc"; ctx.shadowBlur = 14; ctx.shadowColor = "#c084fc";
-          ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
-          ctx.fillStyle = "#f43f5e"; ctx.fillRect(obs.x + 4, obs.y + 7, 8, 8);
-        } else {
-          ctx.fillStyle = "#f43f5e"; ctx.shadowBlur = 12; ctx.shadowColor = "#f43f5e";
-          ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
-        }
-      });
-      ctx.shadowBlur = 0;
+      obstacles.forEach(drawObstacle);
 
-      // Coins
       ctx.fillStyle = "#facc15"; ctx.shadowBlur = 12; ctx.shadowColor = "#facc15";
       coins.forEach(c => { ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill(); });
       ctx.shadowBlur = 0;
 
-      // Shield Orbs
       ctx.fillStyle = "#4ade80"; ctx.shadowBlur = 14; ctx.shadowColor = "#4ade80";
       shields.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); });
       ctx.shadowBlur = 0;
 
-      // Magnet Orbs
       magnetPickups.forEach(m => {
         ctx.fillStyle = "#0ea5e9"; ctx.shadowBlur = 14; ctx.shadowColor = "#38bdf8";
         ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.font = "14px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.shadowBlur = 0; ctx.font = "14px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText("🧲", m.x, m.y + 1);
       });
       ctx.textBaseline = "alphabetic";
@@ -1191,7 +1232,7 @@
       if (!gameRunning && !isShopOpen) {
         ctx.fillStyle = "rgba(9, 13, 22, 0.72)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = "#ffffff"; ctx.font = "bold 30px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("NEON DASH V7", canvas.width / 2, 128);
+        ctx.fillText("NEON DASH V8 PRO", canvas.width / 2, 128);
         ctx.font = "17px sans-serif"; ctx.fillStyle = activeColor;
         ctx.fillText("စတင်ရန် Space (သို့) မျက်နှာပြင်ကို နှိပ်ပါ", canvas.width / 2, 172);
       }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Neon Dash V10 - Myanmar Warriors</title>
+  <title>Neon Dash V11 - မြန်မာ့သူရဲကောင်း</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -29,7 +29,7 @@
       gap: 6px;
     }
     #hud { font-size: 14px; font-weight: bold; }
-    .hud-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hud-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .score-val { color: #38bdf8; }
     .high-val { color: #facc15; }
     .coin-val { color: #fde047; }
@@ -52,7 +52,7 @@
       border: 1px solid #334155;
       color: #f8fafc;
       border-radius: 8px;
-      padding: 4px 10px;
+      padding: 4px 9px;
       cursor: pointer;
       font-size: 13px;
       font-weight: bold;
@@ -68,35 +68,85 @@
       height: auto;
       display: block;
     }
-    #gameover-overlay {
+
+    /* Overlays (Home, Pause, Game Over) */
+    .canvas-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 13, 22, 0.88);
+      background: rgba(9, 13, 22, 0.9);
       border-radius: 12px;
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      padding: 16px;
+      gap: 8px;
+      padding: 14px;
       text-align: center;
-      z-index: 10;
     }
-    #gameover-overlay.show { display: flex; }
-    .go-title { font-size: 26px; font-weight: bold; color: #f43f5e; }
-    .go-score { font-size: 17px; color: #facc15; font-weight: bold; }
-    .go-sub { font-size: 12px; color: #94a3b8; }
-    .go-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+    .canvas-overlay.show { display: flex; }
+    #gameover-overlay { z-index: 10; }
+    #pause-overlay { z-index: 15; }
+    #home-screen {
+      z-index: 20;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.94), rgba(9, 13, 22, 0.96));
+    }
+
+    .home-header { display: flex; align-items: center; gap: 12px; margin-bottom: 2px; }
+    .home-avatar {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      background: #0f172a;
+      border: 2px solid #facc15;
+      border-radius: 12px;
+      padding: 3px;
+      box-shadow: 0 0 15px rgba(250, 204, 21, 0.3);
+    }
+    .home-title-box { text-align: left; }
+    .home-title { font-size: 22px; font-weight: bold; color: #facc15; letter-spacing: 0.5px; }
+    .home-sub { font-size: 12px; color: #38bdf8; margin-top: 2px; font-weight: bold; }
+    .home-stats { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+
+    .home-menu {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+      max-width: 440px;
+      margin-top: 4px;
+    }
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 9px 16px;
-      font-size: 14px;
+      padding: 9px 14px;
+      font-size: 13px;
       font-weight: bold;
       cursor: pointer;
       transition: transform 0.1s, opacity 0.2s;
     }
     .btn:active:not(:disabled) { transform: scale(0.95); }
+    .btn-play {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+      font-size: 16px;
+      padding: 11px;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.4);
+    }
+    .btn-menu {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+    .btn-menu.gold { border-color: #facc15; color: #facc15; }
+    .btn-menu.cyan { border-color: #38bdf8; color: #38bdf8; }
+    .btn-menu.purple { border-color: #c084fc; color: #e9d5ff; }
+    .btn-menu.orange { border-color: #f97316; color: #fed7aa; }
+
+    .go-title { font-size: 25px; font-weight: bold; color: #f43f5e; }
+    .go-score { font-size: 16px; color: #facc15; font-weight: bold; }
+    .go-sub { font-size: 12px; color: #94a3b8; }
+    .go-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
     .btn-revive {
       background: linear-gradient(135deg, #f59e0b, #eab308);
       color: #090d16;
@@ -111,19 +161,19 @@
     }
     .btn-restart { background: #1e293b; color: #f8fafc; border: 1px solid #38bdf8; }
 
-    /* Shop Modal */
-    #shop-modal {
+    /* Modals (Shop, Settings, Rank Guide) */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 15, 0.85);
+      background: rgba(5, 8, 15, 0.86);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 50;
     }
-    #shop-modal.show { display: flex; }
-    .shop-card {
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
       width: 100%;
       max-width: 480px;
       max-height: 86vh;
@@ -135,15 +185,15 @@
       overflow: hidden;
       box-shadow: 0 0 30px rgba(250, 204, 21, 0.2);
     }
-    .shop-header {
-      padding: 14px 16px;
+    .modal-header {
+      padding: 13px 16px;
       background: #1e293b;
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid #334155;
     }
-    .shop-title { font-size: 17px; font-weight: bold; color: #facc15; }
+    .modal-title { font-size: 16px; font-weight: bold; color: #facc15; }
     .shop-tabs { display: flex; background: #1e293b; padding: 0 12px 10px 12px; gap: 8px; }
     .tab-btn {
       flex: 1; padding: 8px; border-radius: 8px;
@@ -151,20 +201,15 @@
       font-size: 14px; font-weight: bold; cursor: pointer;
     }
     .tab-btn.active { background: #38bdf8; color: #090d16; border-color: #38bdf8; }
-    .shop-body { padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .modal-body { padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
+
     .shop-item {
       background: #1e293b; border: 1px solid #334155; border-radius: 10px;
       padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .warrior-thumb {
-      width: 46px;
-      height: 46px;
-      object-fit: contain;
-      background: #090d16;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 2px;
-      flex-shrink: 0;
+      width: 46px; height: 46px; object-fit: contain;
+      background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 2px; flex-shrink: 0;
     }
     .item-info { flex: 1; }
     .item-name { font-size: 14px; font-weight: bold; color: #f8fafc; }
@@ -176,7 +221,34 @@
     }
     .action-btn.maxed, .action-btn.equipped { background: #22c55e; color: #090d16; opacity: 1; }
     .action-btn.equip { background: #38bdf8; color: #090d16; }
-    #hint { margin-top: 10px; font-size: 12px; color: #94a3b8; text-align: center; padding: 0 12px; }
+
+    /* Rank Guide & Settings Styles */
+    .color-swatch {
+      width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,0.4);
+    }
+    .swatch-rainbow {
+      background: linear-gradient(135deg, #ef4444, #facc15, #22c55e, #38bdf8, #a855f7);
+    }
+    .rank-badge {
+      font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 8px; white-space: nowrap;
+    }
+    .rank-unlocked { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+    .rank-locked { background: #0f172a; color: #64748b; border: 1px solid #334155; }
+    .setting-section-title { font-size: 12px; color: #94a3b8; font-weight: bold; margin-top: 4px; }
+    .bgm-option {
+      background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+      padding: 9px 12px; display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; font-size: 13px; font-weight: bold; color: #f8fafc;
+    }
+    .bgm-option.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+    .toggle-btn {
+      padding: 6px 14px; border-radius: 8px; border: none; font-weight: bold; font-size: 12px; cursor: pointer;
+    }
+    .toggle-on { background: #22c55e; color: #052e16; }
+    .toggle-off { background: #475569; color: #e2e8f0; }
+
+    #hint { margin-top: 8px; font-size: 12px; color: #94a3b8; text-align: center; padding: 0 12px; }
   </style>
 </head>
 <body>
@@ -190,8 +262,9 @@
     <div class="hud-group">
       <span class="status-pill" id="magnet-status">🧲 0s</span>
       <span class="status-pill" id="shield-status">🛡️ x1</span>
-      <button class="icon-btn" id="shop-btn">🛒 SHOP</button>
-      <button class="icon-btn" id="mute-btn" title="အသံ/သီချင်း ပိတ်/ဖွင့်">🔊</button>
+      <button class="icon-btn" id="pause-btn" title="ခဏရပ်မယ်">⏸️</button>
+      <button class="icon-btn" id="shop-btn">🛒</button>
+      <button class="icon-btn" id="mute-btn" title="အသံ ပိတ်/ဖွင့်">🔊</button>
     </div>
   </div>
 
@@ -205,30 +278,107 @@
 
   <div class="game-wrap">
     <canvas id="gameCanvas" width="700" height="320"></canvas>
-    <div id="gameover-overlay">
+
+    <!-- 1. Home Screen (Main Menu) -->
+    <div id="home-screen" class="canvas-overlay show">
+      <div class="home-header">
+        <img id="home-avatar" class="home-avatar" src="runner.png" alt="Warrior" onerror="this.style.display='none'">
+        <div class="home-title-box">
+          <div class="home-title">NEON DASH V11</div>
+          <div class="home-sub" id="home-warrior-name">🏃 လုလင်ပျို</div>
+          <div class="home-stats" id="home-stats-text">🏆 အမြင့်ဆုံး: 0 | 🪙 0</div>
+        </div>
+      </div>
+      <div class="home-menu">
+        <button class="btn btn-play" id="home-play-btn">▶️ ဂိမ်းစဆော့မယ်</button>
+        <button class="btn btn-menu gold" id="home-upgrade-btn">⬆️ ပစ္စည်းအဆင့်မြှင့်မယ်</button>
+        <button class="btn btn-menu cyan" id="home-skin-btn">⚔️ သူရဲကောင်းဝယ်မယ်</button>
+        <button class="btn btn-menu purple" id="home-rank-btn">🌈 အရောင်အဆင့်ဇယား</button>
+        <button class="btn btn-menu orange" id="home-setting-btn">🎵 သီချင်း / Setting</button>
+      </div>
+    </div>
+
+    <!-- 2. Pause Overlay -->
+    <div id="pause-overlay" class="canvas-overlay">
+      <div class="go-title" style="color:#38bdf8;">⏸️ ခဏရပ်ထားသည်</div>
+      <div class="go-btns">
+        <button class="btn btn-play" style="padding:9px 18px;font-size:14px;" id="resume-btn">▶️ ဆက်ဆော့မယ်</button>
+        <button class="btn btn-menu orange" id="pause-setting-btn">🎵 သီချင်းပြောင်းမယ်</button>
+        <button class="btn btn-restart" id="pause-home-btn">🏠 Home ပြန်မယ်</button>
+      </div>
+    </div>
+
+    <!-- 3. Game Over Overlay -->
+    <div id="gameover-overlay" class="canvas-overlay">
       <div class="go-title">GAME OVER!</div>
       <div class="go-score" id="final-score-text">Score: 0</div>
       <div class="go-sub" id="revive-left-text">ပြန်ရှင်ခွင့်: 3 ကြိမ်ကျန်</div>
       <div class="go-btns">
         <button class="btn btn-revive" id="revive-btn">⚡ ပြန်ရှင်မယ် (500 🪙)</button>
-        <button class="btn btn-restart" id="restart-btn">🔄 အစကပြန်ဆော့မယ်</button>
+        <button class="btn btn-restart" id="restart-btn">🔄 ပြန်ဆော့မယ်</button>
+        <button class="btn btn-menu" id="go-home-btn">🏠 Home</button>
       </div>
     </div>
   </div>
 
-  <div id="hint">Space / နှိပ်ပြီး ခုန်ပါ (၂ ဆင့်ခုန်ရ) | 🏛️ ပုဂံမှ နတ်ပြည်တာဝတိံသာအထိ မြန်မာ့သူရဲကောင်းများဖြင့် ပြေးလွှားပါ!</div>
+  <div id="hint">Space / နှိပ်ပြီး ခုန်ပါ (၂ ဆင့်ခုန်ရ) | P နှိပ်ပြီး ခဏရပ်နိုင်သည်</div>
 
-  <div id="shop-modal">
-    <div class="shop-card">
-      <div class="shop-header">
-        <div class="shop-title">🛒 သူရဲကောင်းဆိုင် (<span id="shop-coins">0</span> 🪙)</div>
+  <!-- Shop Modal -->
+  <div id="shop-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">🛒 သူရဲကောင်းဆိုင် (<span id="shop-coins">0</span> 🪙)</div>
         <button class="icon-btn" id="close-shop-btn">✖️ ပိတ်</button>
       </div>
       <div class="shop-tabs">
         <button class="tab-btn active" id="tab-upgrades">⬆️ Upgrades</button>
         <button class="tab-btn" id="tab-shapes">⚔️ သူရဲကောင်းများ</button>
       </div>
-      <div class="shop-body" id="shop-content"></div>
+      <div class="modal-body" id="shop-content"></div>
+    </div>
+  </div>
+
+  <!-- Settings & BGM Selector Modal -->
+  <div id="settings-modal" class="modal-backdrop">
+    <div class="modal-card" style="border-color:#f97316;">
+      <div class="modal-header">
+        <div class="modal-title" style="color:#fed7aa;">🎵 သီချင်းနှင့် Setting</div>
+        <button class="icon-btn" id="close-settings-btn">✖️ ပိတ်</button>
+      </div>
+      <div class="modal-body">
+        <div class="shop-item">
+          <div class="item-info">
+            <div class="item-name">🎶 နောက်ခံသီချင်း (BGM)</div>
+            <div class="item-desc">မြန်မာ့ပတ္တလား/ဆိုင်းဝိုင်း နောက်ခံတီးလုံး</div>
+          </div>
+          <button class="toggle-btn toggle-on" id="toggle-bgm-btn">ဖွင့်ထား</button>
+        </div>
+        <div class="shop-item">
+          <div class="item-info">
+            <div class="item-name">🔊 ဂိမ်းအသံများ (SFX)</div>
+            <div class="item-desc">ခုန်သံ၊ ရွှေကောက်သံ၊ ထိခိုက်သံများ</div>
+          </div>
+          <button class="toggle-btn toggle-on" id="toggle-sfx-btn">ဖွင့်ထား</button>
+        </div>
+        <div class="setting-section-title">🎼 နောက်ခံသီချင်း စိတ်ကြိုက်ရွေးချယ်ရန်</div>
+        <div id="bgm-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Color Tier / Rank Guide Modal -->
+  <div id="rank-modal" class="modal-backdrop">
+    <div class="modal-card" style="border-color:#c084fc;">
+      <div class="modal-header">
+        <div class="modal-title" style="color:#e9d5ff;">🌈 အဆင့်နှင့် အရောင်သတ်မှတ်ချက်</div>
+        <button class="icon-btn" id="close-rank-btn">✖️ ပိတ်</button>
+      </div>
+      <div class="modal-body">
+        <div class="item-desc" style="color:#cbd5e1;line-height:1.5;">
+          အမှတ်များလာလေ သူရဲကောင်းရဲ့ အလင်းရောင်နဲ့ ဂိမ်းဘောင်အရောင်တွေ အဆင့်မြင့်ပြောင်းလဲသွားမယ်။ (အမှတ် <b>1,000</b> တိုင်း မြန်မာ့ဒေသသစ် ၁ ခုစီ ပြောင်းမယ်)
+        </div>
+        <div id="rank-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+      </div>
     </div>
   </div>
 
@@ -244,20 +394,34 @@
     const heartsDisplayEl = document.getElementById("hearts-display");
     const zoneBadgeEl = document.getElementById("zone-badge");
     const tierBadgeEl = document.getElementById("tier-badge");
-    const muteBtn = document.getElementById("mute-btn");
-    const shopBtn = document.getElementById("shop-btn");
-    const closeShopBtn = document.getElementById("close-shop-btn");
+
+    const homeScreen = document.getElementById("home-screen");
+    const homeAvatar = document.getElementById("home-avatar");
+    const homeWarriorName = document.getElementById("home-warrior-name");
+    const homeStatsText = document.getElementById("home-stats-text");
+    const pauseOverlay = document.getElementById("pause-overlay");
+    const gameOverOverlay = document.getElementById("gameover-overlay");
+    const finalScoreText = document.getElementById("final-score-text");
+    const reviveLeftText = document.getElementById("revive-left-text");
+
     const shopModal = document.getElementById("shop-modal");
     const shopContent = document.getElementById("shop-content");
     const tabUpgrades = document.getElementById("tab-upgrades");
     const tabShapes = document.getElementById("tab-shapes");
-    const gameOverOverlay = document.getElementById("gameover-overlay");
-    const finalScoreText = document.getElementById("final-score-text");
-    const reviveLeftText = document.getElementById("revive-left-text");
+    const settingsModal = document.getElementById("settings-modal");
+    const bgmListEl = document.getElementById("bgm-list");
+    const toggleBgmBtn = document.getElementById("toggle-bgm-btn");
+    const toggleSfxBtn = document.getElementById("toggle-sfx-btn");
+    const rankModal = document.getElementById("rank-modal");
+    const rankListEl = document.getElementById("rank-list");
+
+    const muteBtn = document.getElementById("mute-btn");
+    const pauseBtn = document.getElementById("pause-btn");
+    const shopBtn = document.getElementById("shop-btn");
     const reviveBtn = document.getElementById("revive-btn");
     const restartBtn = document.getElementById("restart-btn");
 
-    // --- 1. Core Configs & Myanmar Warriors Sprite Map ---
+    // --- 1. Core Configs ---
     const REVIVE_COSTS = [500, 1500, 3000];
     const MAX_SPEED = 13.5;
 
@@ -294,7 +458,6 @@
       }
     };
 
-    // IDs kept compatible with V6-V9 localStorage saves!
     const WARRIORS = [
       { id: "cube",     img: "runner.png",   name: "🏃 လုလင်ပျို",                  cost: 0,      desc: "ခေါင်းပေါင်းစလွင့်လွင့်နဲ့ အခြေခံ မြန်မာပြေးသမား" },
       { id: "triangle", img: "blade.png",    name: "⚔️ ဓားသမား",                    cost: 1000,   desc: "မြန်မာ့ရိုးရာ ငှက်ကြီးတောင်ဓား ကိုင်ဆောင်စစ်သည်" },
@@ -305,13 +468,8 @@
       { id: "godcore",  img: "god.png",      name: "✨ သိကြားမင်း / နတ်စစ်သူကြီး",  cost: 120000, desc: "ရွှေအလင်းစက်ဝိုင်း၊ နတ်တောင်ပံနဲ့ ဝရဇိန်လက်နက်ရှင်" }
     ];
 
-    // Preload all 7 PNG Sprites
     const warriorSprites = {};
-    WARRIORS.forEach(w => {
-      const img = new Image();
-      img.src = w.img;
-      warriorSprites[w.id] = img;
-    });
+    WARRIORS.forEach(w => { const img = new Image(); img.src = w.img; warriorSprites[w.id] = img; });
 
     const COLOR_TIERS = [
       { threshold: 0,      name: "NEON CYAN",  color: "#38bdf8" },
@@ -325,7 +483,6 @@
       { threshold: 100000, name: "🌈 RAINBOW", color: "RAINBOW" }
     ];
 
-    // မြန်မာ့ဒေသ ၅ ခု
     const ZONES = [
       { name: "🏛️ ပုဂံနေဝင်ချိန်",      color: "#f97316" },
       { name: "🏯 မန္တလေးနန်းမြို့ရိုး", color: "#ef4444" },
@@ -334,43 +491,46 @@
       { name: "✨ နတ်ပြည်တာဝတိံသာ",    color: "#fde047" }
     ];
 
-    // --- 2. Myanmar Pattala / Hsaing Waing 5-Zone BGM & SFX Engine ---
-    let audioCtx = null, isMuted = false;
-    let bgmStep = 0, bgmTimer = 0;
-
-    const ZONE_TRACKS = [
-      { // 0: ပုဂံနေဝင်ချိန် (တည်ငြိမ်ခမ်းနားတဲ့ ပတ္တလားသံ)
-        bass: [130.8, 196.0, 146.8, 196.0, 164.8, 196.0, 146.8, 130.8],
-        lead: [523.3, 587.3, 659.3, 784.0, 659.3, 587.3, 523.3, 0, 440.0, 523.3, 587.3, 659.3, 587.3, 523.3, 440.0, 392.0],
-        lType: "triangle", siEvery: 4, waEvery: 2
-      },
-      { // 1: မန္တလေးနန်းမြို့ရိုး (နန်းတွင်းဆိုင်းဝိုင်း စစ်ချီသံ)
-        bass: [146.8, 146.8, 220.0, 146.8, 164.8, 196.0, 220.0, 146.8],
-        lead: [587.3, 0, 659.3, 784.0, 880.0, 784.0, 659.3, 587.3, 880.0, 880.0, 784.0, 659.3, 587.3, 659.3, 587.3, 0],
-        lType: "triangle", siEvery: 2, waEvery: 4
-      },
-      { // 2: ဝါးတောနက် (မြန်ဆန်လျှို့ဝှက်တဲ့ ဝါးပတ္တလားသံ)
-        bass: [110.0, 164.8, 110.0, 146.8, 130.8, 164.8, 110.0, 98.0],
-        lead: [440.0, 523.3, 587.3, 659.3, 523.3, 440.0, 392.0, 440.0, 659.3, 587.3, 523.3, 440.0, 523.3, 587.3, 440.0, 0],
-        lType: "sine", siEvery: 4, waEvery: 2
-      },
-      { // 3: ပုပ္ပားတောင် (နတ်ဒိုး/ဆိုင်းဝိုင်း မြူးကြွသံ)
-        bass: [130.8, 130.8, 174.6, 196.0, 130.8, 174.6, 196.0, 174.6],
-        lead: [523.3, 659.3, 784.0, 784.0, 880.0, 784.0, 659.3, 523.3, 698.5, 659.3, 587.3, 523.3, 587.3, 659.3, 784.0, 0],
-        lType: "sawtooth", siEvery: 2, waEvery: 2
-      },
-      { // 4: နတ်ပြည်တာဝတိံသာ (ကြည်လင်တောက်ပတဲ့ စောင်း/ကြေးဝိုင်းသံ)
-        bass: [196.0, 261.6, 220.0, 293.7, 261.6, 329.6, 293.7, 261.6],
-        lead: [784.0, 880.0, 1046.5, 880.0, 784.0, 659.3, 784.0, 1046.5, 1174.7, 1046.5, 880.0, 784.0, 659.3, 784.0, 880.0, 1046.5],
-        lType: "sine", siEvery: 4, waEvery: 4
-      }
+    const BGM_OPTIONS = [
+      { id: "auto", label: "🔄 ဒေသအလိုက် အလိုအလျောက် (Auto)" },
+      { id: "0",    label: "🏛️ ပုဂံနေဝင်ချိန် (ပတ္တလားသံ)" },
+      { id: "1",    label: "🏯 မန္တလေးနန်းမြို့ရိုး (နန်းတွင်းဆိုင်း)" },
+      { id: "2",    label: "🎋 ဝါးတောနက် (ဝါးပတ္တလား)" },
+      { id: "3",    label: "🌋 ပုပ္ပားတောင် (နတ်ဒိုးမြူးကြွ)" },
+      { id: "4",    label: "✨ နတ်ပြည်တာဝတိံသာ (စောင်း/ကြေးဝိုင်း)" }
     ];
 
-    muteBtn.onclick = (e) => {
-      e.stopPropagation();
-      isMuted = !isMuted;
-      muteBtn.innerText = isMuted ? "🔇" : "🔊";
-    };
+    const ZONE_TRACKS = [
+      { bass: [130.8, 196.0, 146.8, 196.0, 164.8, 196.0, 146.8, 130.8], lead: [523.3, 587.3, 659.3, 784.0, 659.3, 587.3, 523.3, 0, 440.0, 523.3, 587.3, 659.3, 587.3, 523.3, 440.0, 392.0], lType: "triangle", siEvery: 4, waEvery: 2 },
+      { bass: [146.8, 146.8, 220.0, 146.8, 164.8, 196.0, 220.0, 146.8], lead: [587.3, 0, 659.3, 784.0, 880.0, 784.0, 659.3, 587.3, 880.0, 880.0, 784.0, 659.3, 587.3, 659.3, 587.3, 0], lType: "triangle", siEvery: 2, waEvery: 4 },
+      { bass: [110.0, 164.8, 110.0, 146.8, 130.8, 164.8, 110.0, 98.0],  lead: [440.0, 523.3, 587.3, 659.3, 523.3, 440.0, 392.0, 440.0, 659.3, 587.3, 523.3, 440.0, 523.3, 587.3, 440.0, 0], lType: "sine", siEvery: 4, waEvery: 2 },
+      { bass: [130.8, 130.8, 174.6, 196.0, 130.8, 174.6, 196.0, 174.6], lead: [523.3, 659.3, 784.0, 784.0, 880.0, 784.0, 659.3, 523.3, 698.5, 659.3, 587.3, 523.3, 587.3, 659.3, 784.0, 0], lType: "sawtooth", siEvery: 2, waEvery: 2 },
+      { bass: [196.0, 261.6, 220.0, 293.7, 261.6, 329.6, 293.7, 261.6], lead: [784.0, 880.0, 1046.5, 880.0, 784.0, 659.3, 784.0, 1046.5, 1174.7, 1046.5, 880.0, 784.0, 659.3, 784.0, 880.0, 1046.5], lType: "sine", siEvery: 4, waEvery: 4 }
+    ];
+
+    // --- 2. Safe localStorage & Settings ---
+    function getNum(key) { try { return Number(localStorage.getItem(key)) || 0; } catch (e) { return 0; } }
+    function setVal(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+    function loadUpgrades() {
+      try { const raw = localStorage.getItem("neonDashUpgradesV6"); if (raw) return JSON.parse(raw); } catch (e) {}
+      return { magnet: 0, shield: 0, coins: 0 };
+    }
+    function loadShapes() {
+      try { const raw = localStorage.getItem("neonDashShapes"); if (raw) return JSON.parse(raw); } catch (e) {}
+      return { owned: ["cube"], equipped: "cube" };
+    }
+    function loadSettings() {
+      try { const raw = localStorage.getItem("neonDashSettings"); if (raw) return JSON.parse(raw); } catch (e) {}
+      return { bgmEnabled: true, sfxEnabled: true, bgmMode: "auto" };
+    }
+
+    let settings = loadSettings();
+    let audioCtx = null, bgmStep = 0, bgmTimer = 0;
+
+    function saveSettings() {
+      setVal("neonDashSettings", JSON.stringify(settings));
+      muteBtn.innerText = (!settings.bgmEnabled && !settings.sfxEnabled) ? "🔇" : "🔊";
+    }
 
     function initAudio() {
       try {
@@ -380,73 +540,49 @@
     }
 
     function playBgmStep() {
-      if (!audioCtx || isMuted || !gameRunning || gameOver || isShopOpen) return;
+      if (!audioCtx || !settings.bgmEnabled || !gameRunning || gameOver || isPaused || isModalOpen()) return;
       try {
         const now = audioCtx.currentTime;
-        const tr = ZONE_TRACKS[currentZone % ZONE_TRACKS.length];
+        const trackIdx = settings.bgmMode === "auto" ? (currentZone % ZONE_TRACKS.length) : Number(settings.bgmMode);
+        const tr = ZONE_TRACKS[trackIdx] || ZONE_TRACKS[0];
 
-        // ပတ်မကြီး / ဗုံသံ
         if (bgmStep % 4 === 0) {
           const kOsc = audioCtx.createOscillator(), kGain = audioCtx.createGain();
-          kOsc.type = "sine";
-          kOsc.frequency.setValueAtTime(155, now);
-          kOsc.frequency.exponentialRampToValueAtTime(52, now + 0.11);
-          kGain.gain.setValueAtTime(0.16, now);
-          kGain.gain.exponentialRampToValueAtTime(0.004, now + 0.12);
-          kOsc.connect(kGain); kGain.connect(audioCtx.destination);
-          kOsc.start(now); kOsc.stop(now + 0.12);
+          kOsc.type = "sine"; kOsc.frequency.setValueAtTime(155, now); kOsc.frequency.exponentialRampToValueAtTime(52, now + 0.11);
+          kGain.gain.setValueAtTime(0.16, now); kGain.gain.exponentialRampToValueAtTime(0.004, now + 0.12);
+          kOsc.connect(kGain); kGain.connect(audioCtx.destination); kOsc.start(now); kOsc.stop(now + 0.12);
         }
-
-        // စည်းသံ (Si)
         if (bgmStep % tr.siEvery === 0) {
           const sOsc = audioCtx.createOscillator(), sGain = audioCtx.createGain();
-          sOsc.type = "sine";
-          sOsc.frequency.setValueAtTime(2400, now);
-          sGain.gain.setValueAtTime(0.035, now);
-          sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-          sOsc.connect(sGain); sGain.connect(audioCtx.destination);
-          sOsc.start(now); sOsc.stop(now + 0.08);
+          sOsc.type = "sine"; sOsc.frequency.setValueAtTime(2400, now);
+          sGain.gain.setValueAtTime(0.035, now); sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          sOsc.connect(sGain); sGain.connect(audioCtx.destination); sOsc.start(now); sOsc.stop(now + 0.08);
         }
-
-        // ဝါးသံ (Wa)
         if (bgmStep % tr.waEvery === 1) {
           const wOsc = audioCtx.createOscillator(), wGain = audioCtx.createGain();
-          wOsc.type = "square";
-          wOsc.frequency.setValueAtTime(820, now);
-          wOsc.frequency.exponentialRampToValueAtTime(320, now + 0.03);
-          wGain.gain.setValueAtTime(0.03, now);
-          wGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-          wOsc.connect(wGain); wGain.connect(audioCtx.destination);
-          wOsc.start(now); wOsc.stop(now + 0.035);
+          wOsc.type = "square"; wOsc.frequency.setValueAtTime(820, now); wOsc.frequency.exponentialRampToValueAtTime(320, now + 0.03);
+          wGain.gain.setValueAtTime(0.03, now); wGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          wOsc.connect(wGain); wGain.connect(audioCtx.destination); wOsc.start(now); wOsc.stop(now + 0.035);
         }
-
-        // ကြေးဝိုင်း Bass
         const bassFreq = tr.bass[bgmStep % tr.bass.length];
         const bOsc = audioCtx.createOscillator(), bGain = audioCtx.createGain();
-        bOsc.type = "triangle";
-        bOsc.frequency.setValueAtTime(bassFreq, now);
-        bGain.gain.setValueAtTime(0.075, now);
-        bGain.gain.exponentialRampToValueAtTime(0.004, now + 0.14);
-        bOsc.connect(bGain); bGain.connect(audioCtx.destination);
-        bOsc.start(now); bOsc.stop(now + 0.14);
+        bOsc.type = "triangle"; bOsc.frequency.setValueAtTime(bassFreq, now);
+        bGain.gain.setValueAtTime(0.075, now); bGain.gain.exponentialRampToValueAtTime(0.004, now + 0.14);
+        bOsc.connect(bGain); bGain.connect(audioCtx.destination); bOsc.start(now); bOsc.stop(now + 0.14);
 
-        // ပတ္တလား / စောင်း Lead
         const leadFreq = tr.lead[bgmStep % tr.lead.length];
         if (leadFreq > 0) {
           const lOsc = audioCtx.createOscillator(), lGain = audioCtx.createGain();
-          lOsc.type = tr.lType;
-          lOsc.frequency.setValueAtTime(leadFreq, now);
-          lGain.gain.setValueAtTime(0.065, now);
-          lGain.gain.exponentialRampToValueAtTime(0.003, now + 0.11);
-          lOsc.connect(lGain); lGain.connect(audioCtx.destination);
-          lOsc.start(now); lOsc.stop(now + 0.11);
+          lOsc.type = tr.lType; lOsc.frequency.setValueAtTime(leadFreq, now);
+          lGain.gain.setValueAtTime(0.065, now); lGain.gain.exponentialRampToValueAtTime(0.003, now + 0.11);
+          lOsc.connect(lGain); lGain.connect(audioCtx.destination); lOsc.start(now); lOsc.stop(now + 0.11);
         }
         bgmStep++;
       } catch (e) {}
     }
 
     function playSound(type) {
-      if (!audioCtx || isMuted) return;
+      if (!audioCtx || !settings.sfxEnabled) return;
       try {
         const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
         osc.connect(gain); gain.connect(audioCtx.destination);
@@ -487,20 +623,9 @@
       } catch (e) {}
     }
 
-    // --- 3. Safe localStorage ---
-    function getNum(key) { try { return Number(localStorage.getItem(key)) || 0; } catch (e) { return 0; } }
-    function setVal(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
-    function loadUpgrades() {
-      try { const raw = localStorage.getItem("neonDashUpgradesV6"); if (raw) return JSON.parse(raw); } catch (e) {}
-      return { magnet: 0, shield: 0, coins: 0 };
-    }
-    function loadShapes() {
-      try { const raw = localStorage.getItem("neonDashShapes"); if (raw) return JSON.parse(raw); } catch (e) {}
-      return { owned: ["cube"], equipped: "cube" };
-    }
-
+    // --- 3. Game State ---
     const GROUND_Y = 265, START_LIVES = 3, MAX_LIVES = 6;
-    let gameRunning = false, gameOver = false, isShopOpen = false, activeShopTab = "upgrades";
+    let gameRunning = false, gameOver = false, isPaused = false, activeShopTab = "upgrades";
     let score = 0, highScore = getNum("neonDashHigh"), totalCoins = getNum("neonDashCoins");
     let upgrades = loadUpgrades(), shapeData = loadShapes();
     highScoreEl.innerText = highScore.toLocaleString();
@@ -510,30 +635,22 @@
     let currentTierIndex = 0, currentZone = 0, isRainbowMode = false;
     let speed = 6.2, frame = 0, gridOffset = 0, shakeTimer = 0;
 
-    // Myanmar Zone Background Props
-    const stars = Array.from({ length: 42 }, () => ({
-      x: Math.random() * canvas.width, y: Math.random() * (GROUND_Y - 15),
-      size: Math.random() * 2 + 1, speedFactor: Math.random() * 0.4 + 0.15
-    }));
-    const pagodas = Array.from({ length: 8 }, (_, i) => ({
-      x: i * 115 + Math.random() * 25, w: 36 + Math.random() * 22, h: 68 + Math.random() * 68
-    }));
+    function isModalOpen() {
+      return shopModal.classList.contains("show") || settingsModal.classList.contains("show") || rankModal.classList.contains("show");
+    }
+
+    // Background Props
+    const stars = Array.from({ length: 42 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * (GROUND_Y - 15), size: Math.random() * 2 + 1, speedFactor: Math.random() * 0.4 + 0.15 }));
+    const pagodas = Array.from({ length: 8 }, (_, i) => ({ x: i * 115 + Math.random() * 25, w: 36 + Math.random() * 22, h: 68 + Math.random() * 68 }));
     const wallTowers = Array.from({ length: 4 }, (_, i) => ({ x: i * 240 + 40 }));
-    const bamboos = Array.from({ length: 18 }, (_, i) => ({
-      x: i * 44 + Math.random() * 14, w: 7 + Math.random() * 6, shade: Math.random() > 0.5 ? "#14532d" : "#166534"
-    }));
-    const popaPeaks = Array.from({ length: 5 }, (_, i) => ({
-      x: i * 185, w: 170 + Math.random() * 60, h: 85 + Math.random() * 65, isTaungKalat: i === 2
-    }));
-    const heavenClouds = Array.from({ length: 9 }, (_, i) => ({
-      x: i * 100, y: 40 + Math.random() * 150, w: 65 + Math.random() * 45
-    }));
+    const bamboos = Array.from({ length: 18 }, (_, i) => ({ x: i * 44 + Math.random() * 14, w: 7 + Math.random() * 6, shade: Math.random() > 0.5 ? "#14532d" : "#166534" }));
+    const popaPeaks = Array.from({ length: 5 }, (_, i) => ({ x: i * 185, w: 170 + Math.random() * 60, h: 85 + Math.random() * 65, isTaungKalat: i === 2 }));
+    const heavenClouds = Array.from({ length: 9 }, (_, i) => ({ x: i * 100, y: 40 + Math.random() * 150, w: 65 + Math.random() * 45 }));
 
     const player = {
       x: 70, y: GROUND_Y - 46, w: 38, h: 46,
       dy: 0, gravity: 0.65, jumpPower: -12,
-      jumpsLeft: 2, flipAngle: 0, isFlipping: false, onSurface: true, runCycle: 0,
-      landSquash: 0,
+      jumpsLeft: 2, flipAngle: 0, isFlipping: false, onSurface: true, runCycle: 0, landSquash: 0,
       shieldCount: 0, magnetTimer: 0, invincibleTimer: 0,
       color: COLOR_TIERS[0].color
     };
@@ -544,6 +661,22 @@
 
     function getRainbowColor(offset = 0) { return `hsl(${(Date.now() / 12 + offset) % 360}, 95%, 60%)`; }
     function getActiveColor(offset = 0) { return isRainbowMode ? getRainbowColor(offset) : player.color; }
+
+    function updateHomeUI() {
+      const w = WARRIORS.find(x => x.id === shapeData.equipped) || WARRIORS[0];
+      homeAvatar.src = w.img;
+      homeAvatar.style.display = "block";
+      homeWarriorName.innerText = w.name;
+      homeStatsText.innerText = `🏆 အမြင့်ဆုံး: ${highScore.toLocaleString()}  |  🪙 ${totalCoins.toLocaleString()}`;
+    }
+
+    function showHomeScreen() {
+      gameRunning = false; gameOver = false; isPaused = false;
+      pauseOverlay.classList.remove("show");
+      gameOverOverlay.classList.remove("show");
+      homeScreen.classList.add("show");
+      updateHomeUI();
+    }
 
     function updateHeartsUI() {
       let html = "";
@@ -556,7 +689,6 @@
         shieldStatusEl.style.display = "inline";
         shieldStatusEl.innerText = player.shieldCount > 1 ? `🛡️ x${player.shieldCount}` : "🛡️ SHIELD";
       } else shieldStatusEl.style.display = "none";
-
       if (player.magnetTimer > 0) {
         magnetStatusEl.style.display = "inline";
         magnetStatusEl.innerText = `🧲 ${Math.ceil(player.magnetTimer / 60)}s`;
@@ -567,6 +699,7 @@
       coinWalletEl.innerText = totalCoins.toLocaleString();
       shopCoinsEl.innerText = totalCoins.toLocaleString();
       setVal("neonDashCoins", totalCoins);
+      updateHomeUI();
     }
 
     function updateZone(announce = true) {
@@ -583,7 +716,14 @@
       zoneBadgeEl.style.color = z.color;
     }
 
-    // --- 4. Shop UI with Sprite Thumbnails ---
+    // --- 4. Modals (Shop, Settings/BGM, Rank Guide) ---
+    function openShop(tab = "upgrades") {
+      initAudio();
+      activeShopTab = tab;
+      renderShop();
+      shopModal.classList.add("show");
+    }
+
     function renderShop() {
       shopCoinsEl.innerText = totalCoins.toLocaleString();
       tabUpgrades.classList.toggle("active", activeShopTab === "upgrades");
@@ -633,7 +773,7 @@
           if (equipped) { btn.innerText = "✓ သုံးနေ"; btn.classList.add("equipped"); btn.disabled = true; }
           else if (owned) {
             btn.innerText = "သုံးမယ်"; btn.classList.add("equip");
-            btn.onclick = () => { initAudio(); shapeData.equipped = w.id; setVal("neonDashShapes", JSON.stringify(shapeData)); playSound("coin"); renderShop(); };
+            btn.onclick = () => { initAudio(); shapeData.equipped = w.id; setVal("neonDashShapes", JSON.stringify(shapeData)); playSound("coin"); updateHomeUI(); renderShop(); };
           } else {
             btn.innerText = `${w.cost.toLocaleString()} 🪙`; btn.disabled = totalCoins < w.cost;
             btn.onclick = () => {
@@ -649,10 +789,83 @@
       }
     }
 
+    function renderSettings() {
+      toggleBgmBtn.innerText = settings.bgmEnabled ? "ဖွင့်ထား" : "ပိတ်ထား";
+      toggleBgmBtn.className = "toggle-btn " + (settings.bgmEnabled ? "toggle-on" : "toggle-off");
+      toggleSfxBtn.innerText = settings.sfxEnabled ? "ဖွင့်ထား" : "ပိတ်ထား";
+      toggleSfxBtn.className = "toggle-btn " + (settings.sfxEnabled ? "toggle-on" : "toggle-off");
+
+      bgmListEl.innerHTML = "";
+      BGM_OPTIONS.forEach(opt => {
+        const div = document.createElement("div");
+        div.className = "bgm-option" + (settings.bgmMode === opt.id ? " active" : "");
+        div.innerHTML = `<span>${opt.label}</span><span>${settings.bgmMode === opt.id ? "✓ ရွေးထား" : ""}</span>`;
+        div.onclick = () => {
+          initAudio();
+          settings.bgmMode = opt.id;
+          saveSettings();
+          playSound("coin");
+          renderSettings();
+        };
+        bgmListEl.appendChild(div);
+      });
+    }
+
+    function renderRankGuide() {
+      const best = Math.max(score, highScore);
+      rankListEl.innerHTML = "";
+      COLOR_TIERS.forEach(t => {
+        const unlocked = best >= t.threshold;
+        const row = document.createElement("div");
+        row.className = "shop-item";
+        const swatchStyle = t.color === "RAINBOW" ? "" : `style="background:${t.color};box-shadow:0 0 10px ${t.color};"`;
+        const swatchClass = t.color === "RAINBOW" ? "color-swatch swatch-rainbow" : "color-swatch";
+        row.innerHTML = `
+          <div class="${swatchClass}" ${swatchStyle}></div>
+          <div class="item-info">
+            <div class="item-name">${t.name}</div>
+            <div class="item-desc">လိုအပ်အမှတ်: <b>${t.threshold.toLocaleString()}</b> မှတ်</div>
+          </div>
+          <span class="rank-badge ${unlocked ? "rank-unlocked" : "rank-locked"}">${unlocked ? "✓ ရရှိပြီး" : "🔒 မရသေး"}</span>
+        `;
+        rankListEl.appendChild(row);
+      });
+    }
+
+    // Button Bindings
+    document.getElementById("home-play-btn").onclick = () => { initAudio(); resetGame(); };
+    document.getElementById("home-upgrade-btn").onclick = () => openShop("upgrades");
+    document.getElementById("home-skin-btn").onclick = () => openShop("shapes");
+    document.getElementById("home-rank-btn").onclick = () => { initAudio(); renderRankGuide(); rankModal.classList.add("show"); };
+    document.getElementById("home-setting-btn").onclick = () => { initAudio(); renderSettings(); settingsModal.classList.add("show"); };
+
     tabUpgrades.onclick = () => { activeShopTab = "upgrades"; renderShop(); };
     tabShapes.onclick = () => { activeShopTab = "shapes"; renderShop(); };
-    shopBtn.onclick = (e) => { e.stopPropagation(); initAudio(); isShopOpen = true; renderShop(); shopModal.classList.add("show"); };
-    closeShopBtn.onclick = (e) => { e.stopPropagation(); isShopOpen = false; shopModal.classList.remove("show"); };
+    shopBtn.onclick = (e) => { e.stopPropagation(); openShop("upgrades"); };
+    document.getElementById("close-shop-btn").onclick = () => shopModal.classList.remove("show");
+    document.getElementById("close-settings-btn").onclick = () => settingsModal.classList.remove("show");
+    document.getElementById("close-rank-btn").onclick = () => rankModal.classList.remove("show");
+
+    toggleBgmBtn.onclick = () => { initAudio(); settings.bgmEnabled = !settings.bgmEnabled; saveSettings(); renderSettings(); };
+    toggleSfxBtn.onclick = () => { initAudio(); settings.sfxEnabled = !settings.sfxEnabled; saveSettings(); renderSettings(); };
+
+    muteBtn.onclick = (e) => {
+      e.stopPropagation();
+      const turnOn = !settings.bgmEnabled && !settings.sfxEnabled;
+      settings.bgmEnabled = turnOn; settings.sfxEnabled = turnOn;
+      saveSettings();
+    };
+
+    function togglePause() {
+      if (!gameRunning || gameOver) return;
+      isPaused = !isPaused;
+      pauseOverlay.classList.toggle("show", isPaused);
+    }
+    pauseBtn.onclick = (e) => { e.stopPropagation(); togglePause(); };
+    document.getElementById("resume-btn").onclick = () => { isPaused = false; pauseOverlay.classList.remove("show"); };
+    document.getElementById("pause-setting-btn").onclick = () => { initAudio(); renderSettings(); settingsModal.classList.add("show"); };
+    document.getElementById("pause-home-btn").onclick = () => showHomeScreen();
+    document.getElementById("go-home-btn").onclick = () => showHomeScreen();
 
     function updateColorTier(announce = true) {
       const best = Math.max(score, highScore);
@@ -680,14 +893,11 @@
     function spawnFloatingText(x, y, text, color) { floatingTexts.push({ x, y, text, color, life: 50 }); }
     function spawnParticles(x, y, color, count = 8) {
       for (let i = 0; i < count; i++) {
-        particles.push({
-          x, y, vx: (Math.random() - 0.5) * 7, vy: (Math.random() - 0.5) * 7, life: 24,
-          color: color === "RAINBOW" ? getRainbowColor(i * 40) : color
-        });
+        particles.push({ x, y, vx: (Math.random() - 0.5) * 7, vy: (Math.random() - 0.5) * 7, life: 24, color: color === "RAINBOW" ? getRainbowColor(i * 40) : color });
       }
     }
 
-    // --- 5. Revive System ---
+    // --- 5. Revive & Reset ---
     function triggerGameOver() {
       gameOver = true; playSound("gameover");
       spawnParticles(player.x + 18, player.y + 20, "#f43f5e", 28);
@@ -721,7 +931,13 @@
     }
 
     function resetGame() {
-      gameOverOverlay.classList.remove("show"); shopModal.classList.remove("show"); isShopOpen = false;
+      homeScreen.classList.remove("show");
+      pauseOverlay.classList.remove("show");
+      gameOverOverlay.classList.remove("show");
+      shopModal.classList.remove("show");
+      settingsModal.classList.remove("show");
+      rankModal.classList.remove("show");
+      isPaused = false;
       player.y = GROUND_Y - player.h; player.dy = 0; player.jumpsLeft = 2;
       player.flipAngle = 0; player.isFlipping = false; player.onSurface = true; player.landSquash = 0;
       player.shieldCount = upgrades.shield >= 1 ? 1 : 0;
@@ -741,10 +957,8 @@
     restartBtn.onclick = (e) => { e.stopPropagation(); initAudio(); resetGame(); };
 
     function jump() {
-      if (isShopOpen) return;
+      if (!gameRunning || gameOver || isPaused || isModalOpen()) return;
       initAudio();
-      if (!gameRunning) { resetGame(); return; }
-      if (gameOver) return;
       if (player.jumpsLeft > 0) {
         if (player.jumpsLeft === 1) { player.isFlipping = true; player.flipAngle = 0; }
         player.dy = player.jumpPower; player.jumpsLeft--; player.onSurface = false; player.landSquash = 0;
@@ -753,7 +967,10 @@
       }
     }
 
-    window.addEventListener("keydown", (e) => { if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); jump(); } });
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyP" || e.code === "Escape") { if (gameRunning && !gameOver && !isModalOpen()) togglePause(); return; }
+      if (e.code === "Space" || e.code === "ArrowUp") { if (gameRunning && !isPaused && !isModalOpen()) { e.preventDefault(); jump(); } }
+    });
     canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); jump(); });
 
     function addScore(pts) {
@@ -765,25 +982,18 @@
       updateColorTier(true); updateZone(true);
     }
 
-    // --- 6. 2D PNG Sprite Renderer & Procedural Animation ---
+    // --- 6. 2D PNG Sprite Renderer ---
     function drawWarriorSprite(skinId, glowColor, cycle, isJumping, isTrail, trailAlpha = 1) {
       const img = warriorSprites[skinId];
       const isReady = img && img.complete && img.naturalWidth > 0;
-
       if (!isReady) {
-        ctx.fillStyle = glowColor;
-        ctx.globalAlpha = isTrail ? trailAlpha : 1;
-        ctx.beginPath();
-        ctx.roundRect(-16, -20, 32, 40, 8);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        return;
+        ctx.fillStyle = glowColor; ctx.globalAlpha = isTrail ? trailAlpha : 1;
+        ctx.beginPath(); ctx.roundRect(-16, -20, 32, 40, 8); ctx.fill(); ctx.globalAlpha = 1; return;
       }
 
       const isGod = skinId === "godcore";
-      const isRoyal = skinId === "king" || skinId === "crown" || skinId === "paladin" || skinId === "star";
+      const isRoyal = skinId === "crown" || skinId === "star";
       const drawSize = isGod ? 78 : (isRoyal ? 72 : 66);
-
       let bobY = 0, tilt = 0, scaleX = 1, scaleY = 1;
 
       if (!isTrail) {
@@ -799,7 +1009,6 @@
           scaleX = 1 + Math.sin(cycle * 2) * 0.035;
           scaleY = 1 - Math.sin(cycle * 2) * 0.035;
         }
-
         if (player.landSquash > 0 && !isGod) {
           const sq = player.landSquash / 8;
           scaleX += 0.16 * sq; scaleY -= 0.14 * sq; bobY += 3 * sq;
@@ -807,13 +1016,9 @@
       }
 
       if (!isTrail && !isJumping) {
-        ctx.save();
-        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        ctx.save(); ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
         const shadowW = isGod ? 16 : 20 - Math.abs(bobY) * 0.8;
-        ctx.beginPath();
-        ctx.ellipse(0, player.h / 2 - 1, Math.max(8, shadowW), 4, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        ctx.beginPath(); ctx.ellipse(0, player.h / 2 - 1, Math.max(8, shadowW), 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
 
       ctx.save();
@@ -821,58 +1026,32 @@
       ctx.translate(0, bobY + yAnchorOffset);
       if (!player.isFlipping && !isTrail) ctx.rotate(tilt);
       ctx.scale(scaleX, scaleY);
-
-      if (isTrail) {
-        ctx.globalAlpha = trailAlpha;
-      } else {
-        ctx.shadowBlur = isRainbowMode ? 18 : 12;
-        ctx.shadowColor = glowColor;
-      }
-
+      if (isTrail) ctx.globalAlpha = trailAlpha;
+      else { ctx.shadowBlur = isRainbowMode ? 18 : 12; ctx.shadowColor = glowColor; }
       ctx.drawImage(img, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
       ctx.restore();
-      ctx.shadowBlur = 0;
-      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     }
 
-    // --- 7. Animated Pickups ---
+    // --- 7. Pickups ---
     function drawMedkitHeart(x, y, size) {
-      const bob = Math.sin(Date.now() / 160 + x) * 3;
-      const pulse = 1 + Math.sin(Date.now() / 120) * 0.08;
-      ctx.save();
-      ctx.translate(x, y + size / 2 + bob);
-      ctx.scale(pulse, pulse);
-      ctx.fillStyle = "#ffffff";
-      ctx.shadowBlur = 14; ctx.shadowColor = "#fb7185";
+      const bob = Math.sin(Date.now() / 160 + x) * 3, pulse = 1 + Math.sin(Date.now() / 120) * 0.08;
+      ctx.save(); ctx.translate(x, y + size / 2 + bob); ctx.scale(pulse, pulse);
+      ctx.fillStyle = "#ffffff"; ctx.shadowBlur = 14; ctx.shadowColor = "#fb7185";
       ctx.beginPath(); ctx.roundRect(-12, -12, 24, 24, 6); ctx.fill();
-      ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 2; ctx.stroke();
-      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 2; ctx.stroke(); ctx.shadowBlur = 0;
       ctx.fillStyle = "#e11d48";
-      ctx.beginPath();
-      ctx.moveTo(0, -2);
-      ctx.bezierCurveTo(0, -7, -7, -7, -7, -2);
-      ctx.bezierCurveTo(-7, 3, 0, 6, 0, 8);
-      ctx.bezierCurveTo(0, 6, 7, 3, 7, -2);
-      ctx.bezierCurveTo(7, -7, 0, -7, 0, -2);
-      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, -2); ctx.bezierCurveTo(0, -7, -7, -7, -7, -2); ctx.bezierCurveTo(-7, 3, 0, 6, 0, 8); ctx.bezierCurveTo(0, 6, 7, 3, 7, -2); ctx.bezierCurveTo(7, -7, 0, -7, 0, -2); ctx.fill();
       ctx.restore();
     }
 
     function drawMagnetPickup(x, y) {
       const bob = Math.sin(Date.now() / 150 + x) * 3;
-      ctx.save();
-      ctx.translate(x, y + bob);
-      ctx.rotate(Math.sin(Date.now() / 200) * 0.18);
+      ctx.save(); ctx.translate(x, y + bob); ctx.rotate(Math.sin(Date.now() / 200) * 0.18);
       ctx.shadowBlur = 14; ctx.shadowColor = "#38bdf8";
       ctx.strokeStyle = "#0ea5e9"; ctx.lineWidth = 6; ctx.lineCap = "butt";
-      ctx.beginPath();
-      ctx.arc(0, 2, 9, Math.PI, 0, false);
-      ctx.lineTo(9, 10);
-      ctx.moveTo(-9, 2); ctx.lineTo(-9, 10);
-      ctx.stroke();
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillRect(-12, 6, 6, 5);
-      ctx.fillRect(6, 6, 6, 5);
+      ctx.beginPath(); ctx.arc(0, 2, 9, Math.PI, 0, false); ctx.lineTo(9, 10); ctx.moveTo(-9, 2); ctx.lineTo(-9, 10); ctx.stroke();
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(-12, 6, 6, 5); ctx.fillRect(6, 6, 6, 5);
       ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(-5, 9); ctx.lineTo(0, 12); ctx.lineTo(5, 9); ctx.stroke();
       ctx.restore();
@@ -880,16 +1059,9 @@
 
     function drawShieldPickup(x, y) {
       const bob = Math.sin(Date.now() / 170 + x) * 3;
-      ctx.save();
-      ctx.translate(x, y + bob);
-      ctx.shadowBlur = 14; ctx.shadowColor = "#4ade80";
+      ctx.save(); ctx.translate(x, y + bob); ctx.shadowBlur = 14; ctx.shadowColor = "#4ade80";
       ctx.fillStyle = "#22c55e";
-      ctx.beginPath();
-      ctx.moveTo(0, -12); ctx.lineTo(11, -7); ctx.lineTo(10, 3);
-      ctx.quadraticCurveTo(0, 13, 0, 13);
-      ctx.quadraticCurveTo(0, 13, -10, 3);
-      ctx.lineTo(-11, -7); ctx.closePath();
-      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(11, -7); ctx.lineTo(10, 3); ctx.quadraticCurveTo(0, 13, 0, 13); ctx.quadraticCurveTo(0, 13, -10, 3); ctx.lineTo(-11, -7); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
       ctx.strokeStyle = "#dcfce7"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(0, 6); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.stroke();
@@ -898,7 +1070,7 @@
 
     // --- 8. Update Loop ---
     function update() {
-      if (!gameRunning || gameOver || isShopOpen) return;
+      if (!gameRunning || gameOver || isPaused || isModalOpen()) return;
       frame++;
       gridOffset = (gridOffset + speed) % 40;
       if (shakeTimer > 0) shakeTimer--;
@@ -919,10 +1091,7 @@
       });
 
       if (currentZone === 0) {
-        pagodas.forEach(p => {
-          p.x -= speed * 0.25;
-          if (p.x + p.w < -20) { p.x = canvas.width + 40 + Math.random() * 50; p.h = 68 + Math.random() * 68; }
-        });
+        pagodas.forEach(p => { p.x -= speed * 0.25; if (p.x + p.w < -20) { p.x = canvas.width + 40 + Math.random() * 50; p.h = 68 + Math.random() * 68; } });
       } else if (currentZone === 1) {
         wallTowers.forEach(t => { t.x -= speed * 0.35; if (t.x < -100) t.x = canvas.width + 120; });
       } else if (currentZone === 2) {
@@ -936,60 +1105,39 @@
       if (frame % 260 === 0 && speed < MAX_SPEED) speed = Math.min(MAX_SPEED, speed + 0.45);
       if (frame % 6 === 0) addScore(1);
 
-      if (frame % 3 === 0) {
-        trails.push({ x: player.x, y: player.y, alpha: 0.26, color: getActiveColor(), shape: shapeData.equipped, flip: player.flipAngle });
-      }
+      if (frame % 3 === 0) trails.push({ x: player.x, y: player.y, alpha: 0.26, color: getActiveColor(), shape: shapeData.equipped, flip: player.flipAngle });
       for (let i = trails.length - 1; i >= 0; i--) {
         trails[i].x -= speed * 0.65; trails[i].alpha -= 0.045;
         if (trails[i].alpha <= 0) trails.splice(i, 1);
       }
 
-      const wasOnSurface = player.onSurface;
-      const prevBottom = player.y + player.h;
-      player.dy += player.gravity;
-      player.y += player.dy;
-      player.onSurface = false;
+      const wasOnSurface = player.onSurface, prevBottom = player.y + player.h;
+      player.dy += player.gravity; player.y += player.dy; player.onSurface = false;
 
       for (let i = platforms.length - 1; i >= 0; i--) {
         let pl = platforms[i]; pl.x -= speed;
-        if (
-          player.dy >= 0 && prevBottom <= pl.y + 8 && player.y + player.h >= pl.y &&
-          player.x + player.w - 6 > pl.x && player.x + 6 < pl.x + pl.w
-        ) {
-          player.y = pl.y - player.h; player.dy = 0; player.jumpsLeft = 2;
-          player.isFlipping = false; player.flipAngle = 0; player.onSurface = true;
+        if (player.dy >= 0 && prevBottom <= pl.y + 8 && player.y + player.h >= pl.y && player.x + player.w - 6 > pl.x && player.x + 6 < pl.x + pl.w) {
+          player.y = pl.y - player.h; player.dy = 0; player.jumpsLeft = 2; player.isFlipping = false; player.flipAngle = 0; player.onSurface = true;
         }
         if (pl.x + pl.w < 0) platforms.splice(i, 1);
       }
 
       if (player.y + player.h >= GROUND_Y) {
-        player.y = GROUND_Y - player.h; player.dy = 0; player.jumpsLeft = 2;
-        player.isFlipping = false; player.flipAngle = 0; player.onSurface = true;
+        player.y = GROUND_Y - player.h; player.dy = 0; player.jumpsLeft = 2; player.isFlipping = false; player.flipAngle = 0; player.onSurface = true;
       }
 
       if (!wasOnSurface && player.onSurface) player.landSquash = 8;
+      if (player.onSurface) player.runCycle += speed * 0.06;
+      else if (player.isFlipping) { player.flipAngle += 0.28; if (player.flipAngle >= Math.PI * 2) { player.flipAngle = 0; player.isFlipping = false; } }
 
-      if (player.onSurface) {
-        player.runCycle += speed * 0.06;
-      } else if (player.isFlipping) {
-        player.flipAngle += 0.28;
-        if (player.flipAngle >= Math.PI * 2) { player.flipAngle = 0; player.isFlipping = false; }
-      }
-
-      // Spawners
-      const hasRecentGroundObj = (minDist) =>
-        obstacles.some(o => o.x > canvas.width - minDist) || jumpPads.some(j => j.x > canvas.width - minDist);
-
+      const hasRecentGroundObj = (minDist) => obstacles.some(o => o.x > canvas.width - minDist) || jumpPads.some(j => j.x > canvas.width - minDist);
       const spawnRate = Math.max(46, Math.floor(86 - speed * 3));
       if (frame % spawnRate === 0 && !hasRecentGroundObj(105)) {
         const r = Math.random();
-        if (score >= 120 && r < 0.28) {
-          obstacles.push({ type: "drone", x: canvas.width, baseY: GROUND_Y - 82, y: GROUND_Y - 82, w: 36, h: 30, phase: Math.random() * Math.PI * 2 });
-        } else if (score >= 220 && r < 0.52) {
-          obstacles.push({ type: "saw", x: canvas.width, y: GROUND_Y - 36, w: 36, h: 36, rot: 0 });
-        } else if (score >= 350 && r < 0.72) {
-          obstacles.push({ type: "laser", x: canvas.width, y: GROUND_Y - 86, w: 22, h: 86 });
-        } else {
+        if (score >= 120 && r < 0.28) obstacles.push({ type: "drone", x: canvas.width, baseY: GROUND_Y - 82, y: GROUND_Y - 82, w: 36, h: 30, phase: Math.random() * Math.PI * 2 });
+        else if (score >= 220 && r < 0.52) obstacles.push({ type: "saw", x: canvas.width, y: GROUND_Y - 36, w: 36, h: 36, rot: 0 });
+        else if (score >= 350 && r < 0.72) obstacles.push({ type: "laser", x: canvas.width, y: GROUND_Y - 86, w: 22, h: 86 });
+        else {
           const count = score > 300 ? (Math.random() < 0.5 ? 2 : 3) : (Math.random() < 0.5 ? 1 : 2);
           obstacles.push({ type: "spike", x: canvas.width, y: GROUND_Y - 34, w: count * 22, h: 34, count });
         }
@@ -1000,8 +1148,7 @@
         platforms.push({ x: canvas.width + 20, y: py, w: pw, h: 12 });
         if (score >= 500 && Math.random() < 0.4) {
           obstacles.push({ type: "spike", x: canvas.width + 20 + pw / 2 - 11, y: py - 24, w: 22, h: 24, count: 1 });
-          coins.push({ x: canvas.width + 42, y: py - 22, r: 10 });
-          coins.push({ x: canvas.width + pw - 2, y: py - 22, r: 10 });
+          coins.push({ x: canvas.width + 42, y: py - 22, r: 10 }, { x: canvas.width + pw - 2, y: py - 22, r: 10 });
         } else {
           for (let k = 0; k < 3; k++) coins.push({ x: canvas.width + 45 + k * 34, y: py - 22, r: 10 });
         }
@@ -1010,9 +1157,7 @@
       if (frame % 315 === 0 && !hasRecentGroundObj(125)) {
         const jx = canvas.width + 10;
         jumpPads.push({ x: jx, y: GROUND_Y - 12, w: 42, h: 12, used: false });
-        coins.push({ x: jx + 95, y: GROUND_Y - 155, r: 10 });
-        coins.push({ x: jx + 145, y: GROUND_Y - 180, r: 10 });
-        coins.push({ x: jx + 195, y: GROUND_Y - 155, r: 10 });
+        coins.push({ x: jx + 95, y: GROUND_Y - 155, r: 10 }, { x: jx + 145, y: GROUND_Y - 180, r: 10 }, { x: jx + 195, y: GROUND_Y - 155, r: 10 });
       }
 
       if (frame % 115 === 0) coins.push({ x: canvas.width, y: GROUND_Y - 45 - Math.random() * 85, r: 10 });
@@ -1036,7 +1181,6 @@
         if (jp.x + jp.w < 0) jumpPads.splice(i, 1);
       }
 
-      // Obstacles Update & Collision
       for (let i = obstacles.length - 1; i >= 0; i--) {
         let obs = obstacles[i];
         if (obs.type === "drone") {
@@ -1045,32 +1189,20 @@
         } else if (obs.type === "saw") {
           obs.x -= speed * 1.18; obs.rot -= 0.25;
           if (frame % 4 === 0) particles.push({ x: obs.x + obs.w / 2, y: GROUND_Y - 2, vx: 2 + Math.random() * 2, vy: -1.5 - Math.random() * 2, life: 12, color: "#facc15" });
-        } else {
-          obs.x -= speed;
-        }
+        } else obs.x -= speed;
 
         const pad = obs.type === "spike" ? 7 : 5;
-        if (
-          player.x + pad < obs.x + obs.w - pad && player.x + player.w - pad > obs.x + pad &&
-          player.y + pad < obs.y + obs.h - pad && player.y + player.h - pad > obs.y + pad
-        ) {
+        if (player.x + pad < obs.x + obs.w - pad && player.x + player.w - pad > obs.x + pad && player.y + pad < obs.y + obs.h - pad && player.y + player.h - pad > obs.y + pad) {
           if (player.invincibleTimer > 0) {
           } else if (player.shieldCount > 0) {
             player.shieldCount--; updateStatusPills(); shakeTimer = 10;
             if (upgrades.shield >= 3) player.invincibleTimer = 120;
-            playSound("break");
-            spawnFloatingText(px, player.y - 10, "SHIELD SAVED!", "#4ade80");
-            spawnParticles(obs.x + obs.w / 2, obs.y + obs.h / 2, "#4ade80", 18);
-            obstacles.splice(i, 1); continue;
+            playSound("break"); spawnFloatingText(px, player.y - 10, "SHIELD SAVED!", "#4ade80");
+            spawnParticles(obs.x + obs.w / 2, obs.y + obs.h / 2, "#4ade80", 18); obstacles.splice(i, 1); continue;
           } else {
-            lives--; updateHeartsUI(); shakeTimer = 14;
-            obstacles.splice(i, 1);
+            lives--; updateHeartsUI(); shakeTimer = 14; obstacles.splice(i, 1);
             if (lives <= 0) triggerGameOver();
-            else {
-              player.invincibleTimer = 90; playSound("hurt");
-              spawnFloatingText(px, player.y - 10, "-1 ❤️", "#f43f5e");
-              spawnParticles(px, py, "#f43f5e", 16);
-            }
+            else { player.invincibleTimer = 90; playSound("hurt"); spawnFloatingText(px, player.y - 10, "-1 ❤️", "#f43f5e"); spawnParticles(px, py, "#f43f5e", 16); }
             continue;
           }
         }
@@ -1085,8 +1217,7 @@
         if (player.magnetTimer > 0 && dist < magRadius && dist > 1) { c.x += (dx / dist) * 9.5; c.y += (dy / dist) * 9.5; }
         if (dist < player.w / 2 + c.r + 6) {
           addScore(25); totalCoins += coinGain; updateCoinsUI(); playSound("coin");
-          spawnFloatingText(c.x, c.y - 10, `+${coinGain} 🪙`, "#fde047");
-          spawnParticles(c.x, c.y, "#facc15", 10);
+          spawnFloatingText(c.x, c.y - 10, `+${coinGain} 🪙`, "#fde047"); spawnParticles(c.x, c.y, "#facc15", 10);
           coins.splice(i, 1); continue;
         }
         if (c.x + c.r < 0) coins.splice(i, 1);
@@ -1096,10 +1227,8 @@
         let s = shields[i]; s.x -= speed;
         if (Math.hypot(px - s.x, py - s.y) < player.w / 2 + s.r + 4) {
           if (player.shieldCount < maxShields) player.shieldCount++;
-          updateStatusPills(); playSound("shield");
-          spawnFloatingText(s.x, s.y - 10, `🛡️ SHIELD x${player.shieldCount}!`, "#4ade80");
-          spawnParticles(s.x, s.y, "#4ade80", 14);
-          shields.splice(i, 1); continue;
+          updateStatusPills(); playSound("shield"); spawnFloatingText(s.x, s.y - 10, `🛡️ SHIELD x${player.shieldCount}!`, "#4ade80");
+          spawnParticles(s.x, s.y, "#4ade80", 14); shields.splice(i, 1); continue;
         }
         if (s.x + s.r < 0) shields.splice(i, 1);
       }
@@ -1109,8 +1238,7 @@
         if (Math.hypot(px - m.x, py - m.y) < player.w / 2 + m.r + 4) {
           const secs = UPGRADE_CFG.magnet.durations[upgrades.magnet];
           player.magnetTimer = secs * 60; updateStatusPills(); playSound("magnet");
-          spawnFloatingText(m.x, m.y - 10, `🧲 MAGNET ${secs}s!`, "#38bdf8");
-          spawnParticles(m.x, m.y, "#38bdf8", 16);
+          spawnFloatingText(m.x, m.y - 10, `🧲 MAGNET ${secs}s!`, "#38bdf8"); spawnParticles(m.x, m.y, "#38bdf8", 16);
           magnetPickups.splice(i, 1); continue;
         }
         if (m.x + m.r < 0) magnetPickups.splice(i, 1);
@@ -1122,36 +1250,23 @@
           playSound("heart");
           if (lives < MAX_LIVES) { lives++; updateHeartsUI(); spawnFloatingText(h.x, h.y - 8, "+1 ❤️", "#fb7185"); }
           else spawnFloatingText(h.x, h.y - 8, "MAX ❤️", "#f8fafc");
-          spawnParticles(h.x, h.y + 10, "#fb7185", 14);
-          heartPickups.splice(i, 1); continue;
+          spawnParticles(h.x, h.y + 10, "#fb7185", 14); heartPickups.splice(i, 1); continue;
         }
         if (h.x + h.size < 0) heartPickups.splice(i, 1);
       }
 
-      for (let i = particles.length - 1; i >= 0; i--) {
-        let p = particles[i]; p.x += p.vx; p.y += p.vy; p.life--;
-        if (p.life <= 0) particles.splice(i, 1);
-      }
-      for (let i = floatingTexts.length - 1; i >= 0; i--) {
-        let ft = floatingTexts[i]; ft.y -= 1.1; ft.life--;
-        if (ft.life <= 0) floatingTexts.splice(i, 1);
-      }
+      for (let i = particles.length - 1; i >= 0; i--) { let p = particles[i]; p.x += p.vx; p.y += p.vy; p.life--; if (p.life <= 0) particles.splice(i, 1); }
+      for (let i = floatingTexts.length - 1; i >= 0; i--) { let ft = floatingTexts[i]; ft.y -= 1.1; ft.life--; if (ft.life <= 0) floatingTexts.splice(i, 1); }
     }
 
     // --- 9. Myanmar 5-Zone Background Renderer ---
     function drawZoneBackground() {
       const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-      if (currentZone === 0) { // ပုဂံနေဝင်ချိန်
-        sky.addColorStop(0, "#1c0f2e"); sky.addColorStop(0.55, "#9a3412"); sky.addColorStop(1, "#f59e0b");
-      } else if (currentZone === 1) { // မန္တလေးနန်းမြို့ရိုး
-        sky.addColorStop(0, "#14091c"); sky.addColorStop(0.7, "#450a0a"); sky.addColorStop(1, "#7f1d1d");
-      } else if (currentZone === 2) { // ဝါးတောနက်
-        sky.addColorStop(0, "#02140a"); sky.addColorStop(1, "#064e3b");
-      } else if (currentZone === 3) { // ပုပ္ပားတောင်
-        sky.addColorStop(0, "#1a0808"); sky.addColorStop(0.6, "#7c2d12"); sky.addColorStop(1, "#b45309");
-      } else { // နတ်ပြည်တာဝတိံသာ
-        sky.addColorStop(0, "#0c0a2e"); sky.addColorStop(0.55, "#312e81"); sky.addColorStop(1, "#ca8a04");
-      }
+      if (currentZone === 0) { sky.addColorStop(0, "#1c0f2e"); sky.addColorStop(0.55, "#9a3412"); sky.addColorStop(1, "#f59e0b"); }
+      else if (currentZone === 1) { sky.addColorStop(0, "#14091c"); sky.addColorStop(0.7, "#450a0a"); sky.addColorStop(1, "#7f1d1d"); }
+      else if (currentZone === 2) { sky.addColorStop(0, "#02140a"); sky.addColorStop(1, "#064e3b"); }
+      else if (currentZone === 3) { sky.addColorStop(0, "#1a0808"); sky.addColorStop(0.6, "#7c2d12"); sky.addColorStop(1, "#b45309"); }
+      else { sky.addColorStop(0, "#0c0a2e"); sky.addColorStop(0.55, "#312e81"); sky.addColorStop(1, "#ca8a04"); }
       ctx.fillStyle = sky; ctx.fillRect(0, 0, canvas.width, GROUND_Y);
 
       ctx.fillStyle = currentZone === 0 ? "#291408" : currentZone === 1 ? "#2b0b0b" : currentZone === 2 ? "#041c0d" : currentZone === 3 ? "#240e06" : "#1c1917";
@@ -1163,81 +1278,54 @@
       });
 
       if (currentZone === 0) {
-        // ပုဂံနေဝင်ချိန်
         const sunGrad = ctx.createRadialGradient(canvas.width * 0.75, 165, 10, canvas.width * 0.75, 165, 65);
         sunGrad.addColorStop(0, "#fef08a"); sunGrad.addColorStop(1, "rgba(249, 115, 22, 0.1)");
         ctx.fillStyle = sunGrad; ctx.beginPath(); ctx.arc(canvas.width * 0.75, 165, 65, 0, Math.PI * 2); ctx.fill();
-
         pagodas.forEach(p => {
           const cx = p.x + p.w / 2;
           ctx.fillStyle = "rgba(41, 15, 8, 0.9)";
           ctx.fillRect(p.x, GROUND_Y - p.h * 0.35, p.w, p.h * 0.35);
           ctx.fillRect(p.x + p.w * 0.15, GROUND_Y - p.h * 0.55, p.w * 0.7, p.h * 0.22);
-          ctx.beginPath();
-          ctx.moveTo(p.x + p.w * 0.22, GROUND_Y - p.h * 0.55);
-          ctx.lineTo(cx, GROUND_Y - p.h);
-          ctx.lineTo(p.x + p.w * 0.78, GROUND_Y - p.h * 0.55);
-          ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(p.x + p.w * 0.22, GROUND_Y - p.h * 0.55); ctx.lineTo(cx, GROUND_Y - p.h); ctx.lineTo(p.x + p.w * 0.78, GROUND_Y - p.h * 0.55); ctx.closePath(); ctx.fill();
           ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.5;
           ctx.beginPath(); ctx.moveTo(cx, GROUND_Y - p.h); ctx.lineTo(cx, GROUND_Y - p.h - 10); ctx.stroke();
         });
       } else if (currentZone === 1) {
-        // မန္တလေးနန်းမြို့ရိုး
         const wallY = GROUND_Y - 58;
         ctx.fillStyle = "#5c1414"; ctx.fillRect(0, wallY, canvas.width, 58);
         ctx.fillStyle = "#7f1d1d";
-        for (let wx = -(gridOffset * 0.35) % 32; wx < canvas.width + 32; wx += 32) {
-          ctx.fillRect(wx, wallY - 12, 18, 12);
-        }
+        for (let wx = -(gridOffset * 0.35) % 32; wx < canvas.width + 32; wx += 32) ctx.fillRect(wx, wallY - 12, 18, 12);
         wallTowers.forEach(t => {
           ctx.fillStyle = "#3f0c0c"; ctx.fillRect(t.x - 18, wallY - 36, 36, 36);
           ctx.fillStyle = "#991b1b"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.2;
           for (let tier = 0; tier < 3; tier++) {
             const tw = 52 - tier * 14, ty = wallY - 34 - tier * 14;
-            ctx.beginPath();
-            ctx.moveTo(t.x - tw / 2, ty); ctx.lineTo(t.x, ty - 14); ctx.lineTo(t.x + tw / 2, ty);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(t.x - tw / 2, ty); ctx.lineTo(t.x, ty - 14); ctx.lineTo(t.x + tw / 2, ty); ctx.closePath(); ctx.fill(); ctx.stroke();
           }
         });
       } else if (currentZone === 2) {
-        // ဝါးတောနက်
         bamboos.forEach(b => {
           ctx.fillStyle = b.shade; ctx.fillRect(b.x, 0, b.w, GROUND_Y);
           ctx.fillStyle = "#4ade80";
           for (let ny = 24; ny < GROUND_Y; ny += 38) ctx.fillRect(b.x - 1, ny, b.w + 2, 2);
         });
       } else if (currentZone === 3) {
-        // ပုပ္ပားတောင်
         popaPeaks.forEach(m => {
           ctx.fillStyle = "rgba(38, 14, 8, 0.92)";
           ctx.beginPath();
-          if (m.isTaungKalat) {
-            ctx.moveTo(m.x, GROUND_Y); ctx.lineTo(m.x + m.w * 0.35, GROUND_Y - m.h);
-            ctx.lineTo(m.x + m.w * 0.65, GROUND_Y - m.h); ctx.lineTo(m.x + m.w, GROUND_Y);
-          } else {
-            ctx.moveTo(m.x, GROUND_Y); ctx.lineTo(m.x + m.w / 2, GROUND_Y - m.h); ctx.lineTo(m.x + m.w, GROUND_Y);
-          }
+          if (m.isTaungKalat) { ctx.moveTo(m.x, GROUND_Y); ctx.lineTo(m.x + m.w * 0.35, GROUND_Y - m.h); ctx.lineTo(m.x + m.w * 0.65, GROUND_Y - m.h); ctx.lineTo(m.x + m.w, GROUND_Y); }
+          else { ctx.moveTo(m.x, GROUND_Y); ctx.lineTo(m.x + m.w / 2, GROUND_Y - m.h); ctx.lineTo(m.x + m.w, GROUND_Y); }
           ctx.closePath(); ctx.fill();
           ctx.strokeStyle = "rgba(245, 158, 11, 0.35)"; ctx.lineWidth = 1.5; ctx.stroke();
           if (m.isTaungKalat) {
-            ctx.fillStyle = "#facc15";
-            ctx.fillRect(m.x + m.w * 0.44, GROUND_Y - m.h - 14, m.w * 0.12, 14);
-            ctx.beginPath();
-            ctx.moveTo(m.x + m.w * 0.44, GROUND_Y - m.h - 14);
-            ctx.lineTo(m.x + m.w * 0.5, GROUND_Y - m.h - 26);
-            ctx.lineTo(m.x + m.w * 0.56, GROUND_Y - m.h - 14);
-            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "#facc15"; ctx.fillRect(m.x + m.w * 0.44, GROUND_Y - m.h - 14, m.w * 0.12, 14);
+            ctx.beginPath(); ctx.moveTo(m.x + m.w * 0.44, GROUND_Y - m.h - 14); ctx.lineTo(m.x + m.w * 0.5, GROUND_Y - m.h - 26); ctx.lineTo(m.x + m.w * 0.56, GROUND_Y - m.h - 14); ctx.closePath(); ctx.fill();
           }
         });
       } else {
-        // နတ်ပြည်တာဝတိံသာ
         heavenClouds.forEach(c => {
           ctx.fillStyle = "rgba(253, 224, 71, 0.22)";
-          ctx.beginPath();
-          ctx.arc(c.x, c.y, c.w * 0.3, 0, Math.PI * 2);
-          ctx.arc(c.x + c.w * 0.25, c.y - 8, c.w * 0.36, 0, Math.PI * 2);
-          ctx.arc(c.x + c.w * 0.55, c.y, c.w * 0.28, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(c.x, c.y, c.w * 0.3, 0, Math.PI * 2); ctx.arc(c.x + c.w * 0.25, c.y - 8, c.w * 0.36, 0, Math.PI * 2); ctx.arc(c.x + c.w * 0.55, c.y, c.w * 0.28, 0, Math.PI * 2); ctx.fill();
         });
       }
     }
@@ -1245,37 +1333,23 @@
     // --- 10. Myanmar Obstacles Renderer ---
     function drawObstacle(obs) {
       if (obs.type === "spike") {
-        // ဝါးချွန်ထောင်ချောက်
         const sw = obs.w / obs.count;
-        ctx.fillStyle = "#78350f";
-        ctx.fillRect(obs.x, obs.y + obs.h - 6, obs.w, 6);
+        ctx.fillStyle = "#78350f"; ctx.fillRect(obs.x, obs.y + obs.h - 6, obs.w, 6);
         for (let k = 0; k < obs.count; k++) {
           const sx = obs.x + k * sw;
           ctx.fillStyle = "#4d7c0f";
-          ctx.beginPath();
-          ctx.moveTo(sx + 2, obs.y + obs.h - 5);
-          ctx.lineTo(sx + sw / 2, obs.y);
-          ctx.lineTo(sx + sw - 2, obs.y + obs.h - 5);
-          ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(sx + 2, obs.y + obs.h - 5); ctx.lineTo(sx + sw / 2, obs.y); ctx.lineTo(sx + sw - 2, obs.y + obs.h - 5); ctx.closePath(); ctx.fill();
           ctx.fillStyle = "#fef08a";
-          ctx.beginPath();
-          ctx.moveTo(sx + sw / 2, obs.y);
-          ctx.lineTo(sx + sw / 2 - 3, obs.y + 11);
-          ctx.lineTo(sx + sw / 2 + 3, obs.y + 11);
-          ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(sx + sw / 2, obs.y); ctx.lineTo(sx + sw / 2 - 3, obs.y + 11); ctx.lineTo(sx + sw / 2 + 3, obs.y + 11); ctx.closePath(); ctx.fill();
           ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 1.2; ctx.stroke();
         }
       } else if (obs.type === "saw") {
-        // မီးစကြာဝိုင်း
         const cx = obs.x + obs.w / 2, cy = obs.y + obs.h / 2, r = obs.w / 2;
         ctx.save(); ctx.translate(cx, cy); ctx.rotate(obs.rot);
-        ctx.fillStyle = "#f97316"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2;
-        ctx.shadowBlur = 16; ctx.shadowColor = "#ef4444";
+        ctx.fillStyle = "#f97316"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2; ctx.shadowBlur = 16; ctx.shadowColor = "#ef4444";
         ctx.beginPath();
-        const teeth = 8;
-        for (let i = 0; i < teeth * 2; i++) {
-          const rad = i % 2 === 0 ? r : r * 0.55;
-          const a = (i * Math.PI) / teeth;
+        for (let i = 0; i < 16; i++) {
+          const rad = i % 2 === 0 ? r : r * 0.55, a = (i * Math.PI) / 8;
           const x = Math.cos(a) * rad, y = Math.sin(a) * rad;
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
@@ -1284,36 +1358,22 @@
         ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       } else if (obs.type === "drone") {
-        // ဘီလူးမီးလုံးပျံ
         const cx = obs.x + obs.w / 2, cy = obs.y + obs.h / 2;
         ctx.shadowBlur = 16; ctx.shadowColor = "#ef4444";
-        ctx.fillStyle = "#f97316";
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - 13); ctx.lineTo(cx + 26, cy); ctx.lineTo(cx, cy + 13);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#dc2626";
-        ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath(); ctx.arc(cx - 5, cy - 3, 2.8, 0, Math.PI * 2); ctx.arc(cx + 3, cy - 3, 2.8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
+        ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.moveTo(cx, cy - 13); ctx.lineTo(cx + 26, cy); ctx.lineTo(cx, cy + 13); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(cx - 5, cy - 3, 2.8, 0, Math.PI * 2); ctx.arc(cx + 3, cy - 3, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.beginPath();
         ctx.moveTo(cx - 6, cy + 4); ctx.lineTo(cx - 4, cy + 9); ctx.lineTo(cx - 2, cy + 4);
-        ctx.moveTo(cx + 1, cy + 4); ctx.lineTo(cx + 3, cy + 9); ctx.lineTo(cx + 5, cy + 4);
-        ctx.fill();
+        ctx.moveTo(cx + 1, cy + 4); ctx.lineTo(cx + 3, cy + 9); ctx.lineTo(cx + 5, cy + 4); ctx.fill();
       } else if (obs.type === "laser") {
-        // မှော်မီးတိုင်
         ctx.fillStyle = "#78350f"; ctx.fillRect(obs.x, obs.y + obs.h - 10, obs.w, 10);
         ctx.fillStyle = "#facc15"; ctx.fillRect(obs.x + 2, obs.y + obs.h - 12, obs.w - 4, 3);
-        const flicker = 14 + Math.random() * 10;
-        ctx.fillStyle = "#f97316"; ctx.shadowBlur = flicker; ctx.shadowColor = "#ef4444";
+        ctx.fillStyle = "#f97316"; ctx.shadowBlur = 14 + Math.random() * 10; ctx.shadowColor = "#ef4444";
         ctx.fillRect(obs.x + 4, obs.y + 4, obs.w - 8, obs.h - 15);
         ctx.fillStyle = "#fef08a"; ctx.fillRect(obs.x + 8, obs.y + 4, obs.w - 16, obs.h - 15);
-        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(obs.x + obs.w / 2, obs.y + 4);
-        for (let ly = obs.y + 16; ly < obs.y + obs.h - 12; ly += 12) {
-          ctx.lineTo(obs.x + obs.w / 2 + (Math.random() - 0.5) * 10, ly);
-        }
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(obs.x + obs.w / 2, obs.y + 4);
+        for (let ly = obs.y + 16; ly < obs.y + obs.h - 12; ly += 12) ctx.lineTo(obs.x + obs.w / 2 + (Math.random() - 0.5) * 10, ly);
         ctx.stroke();
       }
       ctx.shadowBlur = 0;
@@ -1335,11 +1395,8 @@
 
       const groundColor = ZONES[currentZone].color;
       ctx.strokeStyle = groundColor; ctx.globalAlpha = 0.28; ctx.lineWidth = 1;
-      for (let x = -gridOffset; x < canvas.width; x += 40) {
-        ctx.beginPath(); ctx.moveTo(x, GROUND_Y); ctx.lineTo(x - 25, canvas.height); ctx.stroke();
-      }
+      for (let x = -gridOffset; x < canvas.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, GROUND_Y); ctx.lineTo(x - 25, canvas.height); ctx.stroke(); }
       ctx.globalAlpha = 1;
-
       ctx.strokeStyle = groundColor; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(0, GROUND_Y); ctx.lineTo(canvas.width, GROUND_Y); ctx.stroke();
 
@@ -1356,10 +1413,8 @@
         ctx.beginPath(); ctx.moveTo(jp.x + 12, jp.y + 8); ctx.lineTo(jp.x + 21, jp.y + 3); ctx.lineTo(jp.x + 30, jp.y + 8); ctx.stroke();
       });
 
-      // Sprite Trails
       trails.forEach(t => {
-        ctx.save();
-        ctx.translate(t.x + player.w / 2, t.y + player.h / 2);
+        ctx.save(); ctx.translate(t.x + player.w / 2, t.y + player.h / 2);
         if (t.flip) ctx.rotate(t.flip);
         drawWarriorSprite(t.shape, t.color, player.runCycle, !player.onSurface, true, t.alpha);
         ctx.restore();
@@ -1368,16 +1423,12 @@
       const px = player.x + player.w / 2, py = player.y + player.h / 2;
       if (player.magnetTimer > 0) {
         ctx.strokeStyle = "rgba(56, 189, 248, 0.45)"; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
-        ctx.beginPath(); ctx.arc(px, py, 38 + Math.sin(Date.now() / 100) * 3, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(px, py, 38 + Math.sin(Date.now() / 100) * 3, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
       }
 
-      // Animated 2D Myanmar Warrior Sprite
       const showPlayer = player.invincibleTimer === 0 || Math.floor(player.invincibleTimer / 5) % 2 === 0;
       if (showPlayer) {
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(player.flipAngle);
+        ctx.save(); ctx.translate(px, py); ctx.rotate(player.flipAngle);
         drawWarriorSprite(shapeData.equipped, activeColor, player.runCycle, !player.onSurface, false, 1);
         ctx.restore();
       }
@@ -1385,22 +1436,17 @@
       if (player.shieldCount > 0) {
         ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3; ctx.shadowBlur = 12; ctx.shadowColor = "#4ade80";
         ctx.beginPath(); ctx.arc(px, py - 2, 34, 0, Math.PI * 2); ctx.stroke();
-        if (player.shieldCount >= 2) {
-          ctx.strokeStyle = "#86efac"; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(px, py - 2, 40, 0, Math.PI * 2); ctx.stroke();
-        }
+        if (player.shieldCount >= 2) { ctx.strokeStyle = "#86efac"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py - 2, 40, 0, Math.PI * 2); ctx.stroke(); }
         ctx.shadowBlur = 0;
       }
 
       obstacles.forEach(drawObstacle);
 
-      // Spinning 3D Gold Coins
       coins.forEach(c => {
         const spinW = Math.max(3, Math.abs(Math.cos(Date.now() / 160 + c.x * 0.05)) * c.r);
         ctx.fillStyle = "#facc15"; ctx.shadowBlur = 12; ctx.shadowColor = "#facc15";
         ctx.beginPath(); ctx.ellipse(c.x, c.y, spinW, c.r, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fef9c3";
-        ctx.beginPath(); ctx.ellipse(c.x, c.y, spinW * 0.45, c.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fef9c3"; ctx.beginPath(); ctx.ellipse(c.x, c.y, spinW * 0.45, c.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
       });
       ctx.shadowBlur = 0;
 
@@ -1416,23 +1462,15 @@
       floatingTexts.forEach(ft => { ctx.fillStyle = ft.color; ctx.globalAlpha = Math.min(1, ft.life / 20); ctx.fillText(ft.text, ft.x, ft.y); });
       ctx.globalAlpha = 1;
 
-      if (!gameRunning && !isShopOpen) {
-        ctx.fillStyle = "rgba(9, 13, 22, 0.72)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#ffffff"; ctx.font = "bold 28px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("NEON DASH V10", canvas.width / 2, 120);
-        ctx.font = "bold 15px sans-serif"; ctx.fillStyle = "#facc15";
-        ctx.fillText("MYANMAR WARRIORS EDITION", canvas.width / 2, 148);
-        ctx.font = "16px sans-serif"; ctx.fillStyle = activeColor;
-        ctx.fillText("စတင်ရန် Space (သို့) မျက်နှာပြင်ကို နှိပ်ပါ", canvas.width / 2, 184);
-      }
-
       ctx.restore();
     }
 
+    saveSettings();
     updateHeartsUI();
     updateColorTier(false);
     updateZone(false);
     updateStatusPills();
+    updateHomeUI();
 
     function gameLoop() {
       update();

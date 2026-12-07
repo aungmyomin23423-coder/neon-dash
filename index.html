@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Neon Dash - Rainbow Edition</title>
+  <title>Neon Dash V4 - Coin & Revive</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -27,10 +27,11 @@
       align-items: center;
       padding: 6px 10px;
     }
-    #hud { font-size: 16px; font-weight: bold; }
+    #hud { font-size: 15px; font-weight: bold; }
     .hud-group { display: flex; align-items: center; gap: 12px; }
     .score-val { color: #38bdf8; }
     .high-val { color: #facc15; }
+    .coin-val { color: #fde047; }
     #hearts-display { font-size: 16px; letter-spacing: 2px; }
     .heart-empty { opacity: 0.22; filter: grayscale(100%); }
     #tier-badge {
@@ -58,15 +59,64 @@
       cursor: pointer;
       font-size: 14px;
     }
+    .game-wrap {
+      position: relative;
+      width: 95%;
+      max-width: 700px;
+    }
     canvas {
       background: linear-gradient(180deg, #070b14 0%, #1e1b4b 100%);
       border: 2px solid #38bdf8;
       border-radius: 12px;
       box-shadow: 0 0 25px rgba(56, 189, 248, 0.25);
-      width: 95%;
-      max-width: 700px;
+      width: 100%;
       height: auto;
       display: block;
+    }
+    /* Game Over Overlay UI */
+    #gameover-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.84);
+      border-radius: 12px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+    #gameover-overlay.show { display: flex; }
+    .go-title { font-size: 28px; font-weight: bold; color: #f43f5e; }
+    .go-score { font-size: 18px; color: #facc15; font-weight: bold; }
+    .go-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.95); }
+    .btn-revive {
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+      color: #090d16;
+      box-shadow: 0 0 15px rgba(250, 204, 21, 0.4);
+    }
+    .btn-revive:disabled {
+      background: #334155;
+      color: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+    .btn-restart {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #38bdf8;
     }
     #hint {
       margin-top: 12px;
@@ -83,6 +133,7 @@
     <div class="hud-group">
       <div>SCORE: <span class="score-val" id="score">0</span></div>
       <div>HIGH: <span class="high-val" id="high-score">0</span></div>
+      <div>🪙 <span class="coin-val" id="coin-wallet">0</span></div>
     </div>
     <div class="hud-group">
       <span id="shield-status">🛡️ SHIELD</span>
@@ -95,20 +146,38 @@
     <div id="tier-badge">NEON CYAN (Next: 1,000)</div>
   </div>
 
-  <canvas id="gameCanvas" width="700" height="320"></canvas>
-  <div id="hint">Space / နှိပ်ပြီး ခုန်ပါ (၂ ဆင့်ခုန်ရ) | ❤️ အသက် ၆ ခုထိ စုနိုင်တယ် | 🌈 100,000+ ဆို သက်တံ့ရောင်ပြောင်းမယ်!</div>
+  <div class="game-wrap">
+    <canvas id="gameCanvas" width="700" height="320"></canvas>
+    <div id="gameover-overlay">
+      <div class="go-title">GAME OVER!</div>
+      <div class="go-score" id="final-score-text">Score: 0</div>
+      <div class="go-btns">
+        <button class="btn btn-revive" id="revive-btn">⚡ ပြန်ရှင်မယ် (50 🪙)</button>
+        <button class="btn btn-restart" id="restart-btn">🔄 အစကပြန်ဆော့မယ်</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hint">Space / နှိပ်ပြီး ခုန်ပါ (၂ ဆင့်ခုန်ရ) | 🪙 ရွှေ 50 ရှိရင် သေသွားလည်း အဲဒီအမှတ်ကနေ ပြန်ရှင်နိုင်တယ်!</div>
 
   <script>
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
     const scoreEl = document.getElementById("score");
     const highScoreEl = document.getElementById("high-score");
+    const coinWalletEl = document.getElementById("coin-wallet");
     const shieldStatusEl = document.getElementById("shield-status");
     const heartsDisplayEl = document.getElementById("hearts-display");
     const tierBadgeEl = document.getElementById("tier-badge");
     const muteBtn = document.getElementById("mute-btn");
+    const gameOverOverlay = document.getElementById("gameover-overlay");
+    const finalScoreText = document.getElementById("final-score-text");
+    const reviveBtn = document.getElementById("revive-btn");
+    const restartBtn = document.getElementById("restart-btn");
 
-    // 1,000 ကစပြီး ၂ ဆစီ ၇ ရောင် + 100,000+ မှာ သက်တံ့ရောင်စဉ် (Rainbow Mode)
+    const REVIVE_COST = 50;
+    const COIN_VALUE = 5;
+
     const COLOR_TIERS = [
       { threshold: 0,      name: "NEON CYAN",  color: "#38bdf8" },
       { threshold: 1000,   name: "🔴 RED",     color: "#ef4444" },
@@ -175,7 +244,7 @@
           gain.gain.setValueAtTime(0.16, now);
           gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
           osc.start(now); osc.stop(now + 0.25);
-        } else if (type === "evolve") {
+        } else if (type === "evolve" || type === "revive") {
           osc.type = "triangle";
           osc.frequency.setValueAtTime(440, now);
           osc.frequency.setValueAtTime(660, now + 0.09);
@@ -202,12 +271,13 @@
       } catch (e) {}
     }
 
-    function getSavedHigh() {
-      try { return Number(localStorage.getItem("neonDashHigh")) || 0; }
+    // Safe localStorage
+    function getStorage(key) {
+      try { return Number(localStorage.getItem(key)) || 0; }
       catch (e) { return 0; }
     }
-    function saveHigh(val) {
-      try { localStorage.setItem("neonDashHigh", val); }
+    function setStorage(key, val) {
+      try { localStorage.setItem(key, val); }
       catch (e) {}
     }
 
@@ -218,8 +288,10 @@
     let gameRunning = false;
     let gameOver = false;
     let score = 0;
-    let highScore = getSavedHigh();
+    let highScore = getStorage("neonDashHigh");
+    let totalCoins = getStorage("neonDashCoins");
     highScoreEl.innerText = highScore;
+    coinWalletEl.innerText = totalCoins;
 
     let lives = START_LIVES;
     let currentTierIndex = 0;
@@ -262,6 +334,11 @@
         html += i < lives ? "❤️" : '<span class="heart-empty">❤️</span>';
       }
       heartsDisplayEl.innerHTML = html;
+    }
+
+    function updateCoinsUI() {
+      coinWalletEl.innerText = totalCoins;
+      setStorage("neonDashCoins", totalCoins);
     }
 
     function updateColorTier(announce = true) {
@@ -310,7 +387,45 @@
       }
     }
 
+    function triggerGameOver() {
+      gameOver = true;
+      playSound("gameover");
+      spawnParticles(player.x + 18, player.y + 18, "#f43f5e", 28);
+      finalScoreText.innerText = `Score: ${score}  |  🪙 ${totalCoins}`;
+      if (totalCoins >= REVIVE_COST) {
+        reviveBtn.disabled = false;
+        reviveBtn.innerText = `⚡ ပြန်ရှင်မယ် (${REVIVE_COST} 🪙)`;
+      } else {
+        reviveBtn.disabled = true;
+        reviveBtn.innerText = `🪙 မလောက်သေးပါ (${REVIVE_COST} လို)`;
+      }
+      gameOverOverlay.classList.add("show");
+    }
+
+    function reviveGame() {
+      if (totalCoins < REVIVE_COST || !gameOver) return;
+      initAudio();
+      totalCoins -= REVIVE_COST;
+      updateCoinsUI();
+
+      lives = 1;
+      updateHeartsUI();
+      player.y = GROUND_Y - player.h;
+      player.dy = 0;
+      player.jumpsLeft = 2;
+      player.angle = 0;
+      player.invincibleTimer = 120; // ၂ စက္ကန့် အမတ
+      obstacles = []; // ရှေ့ကရန်သူတွေ အကုန်ရှင်းပေးမယ်
+      gameOver = false;
+      gameOverOverlay.classList.remove("show");
+
+      playSound("revive");
+      spawnFloatingText(player.x + 18, player.y - 16, "⚡ REVIVED!", "#facc15");
+      spawnParticles(player.x + 18, player.y + 18, "#facc15", 24);
+    }
+
     function resetGame() {
+      gameOverOverlay.classList.remove("show");
       player.y = GROUND_Y - player.h;
       player.dy = 0; player.jumpsLeft = 2; player.angle = 0;
       player.hasShield = false; player.invincibleTimer = 0;
@@ -325,9 +440,20 @@
       updateColorTier(false);
     }
 
+    reviveBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      reviveGame();
+    });
+    restartBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      initAudio();
+      resetGame();
+    });
+
     function jump() {
       initAudio();
-      if (!gameRunning || gameOver) { resetGame(); return; }
+      if (!gameRunning) { resetGame(); return; }
+      if (gameOver) return; // Game Over ဖြစ်နေချိန် ခလုတ်နှိပ်ပြီးပဲ ရွေးမယ်
       if (player.jumpsLeft > 0) {
         player.dy = player.jumpPower;
         player.jumpsLeft--;
@@ -337,16 +463,22 @@
     }
 
     window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); jump(); }
+      if (e.code === "Space" || e.code === "ArrowUp") {
+        e.preventDefault();
+        jump();
+      }
     });
-    canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); jump(); });
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      jump();
+    });
 
     function addScore(pts) {
       score += pts;
       scoreEl.innerText = score;
       if (score > highScore) {
         highScore = score;
-        saveHigh(highScore);
+        setStorage("neonDashHigh", highScore);
         highScoreEl.innerText = highScore;
       }
       updateColorTier(true);
@@ -437,9 +569,7 @@
             lives--; updateHeartsUI(); shakeTimer = 14;
             obstacles.splice(i, 1);
             if (lives <= 0) {
-              gameOver = true;
-              playSound("gameover");
-              spawnParticles(player.x + 18, player.y + 18, "#f43f5e", 28);
+              triggerGameOver();
             } else {
               player.invincibleTimer = 90;
               playSound("hurt");
@@ -452,11 +582,15 @@
         if (obs.x + obs.w < 0) obstacles.splice(i, 1);
       }
 
+      // Coin Pickup -> Score +25 & Wallet +5 🪙
       for (let i = coins.length - 1; i >= 0; i--) {
         let c = coins[i]; c.x -= speed;
         if (Math.hypot((player.x + player.w / 2) - c.x, (player.y + player.h / 2) - c.y) < player.w / 2 + c.r) {
-          addScore(25); playSound("coin");
-          spawnFloatingText(c.x, c.y - 10, "+25", "#facc15");
+          addScore(25);
+          totalCoins += COIN_VALUE;
+          updateCoinsUI();
+          playSound("coin");
+          spawnFloatingText(c.x, c.y - 10, `+${COIN_VALUE} 🪙`, "#fde047");
           spawnParticles(c.x, c.y, "#facc15", 10);
           coins.splice(i, 1); continue;
         }
@@ -514,11 +648,9 @@
       if (shakeTimer > 0) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
       ctx.clearRect(-10, -10, canvas.width + 20, canvas.height + 20);
 
-      // Stars
       ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
       stars.forEach(s => ctx.fillRect(s.x, s.y, s.size, s.size));
 
-      // Ground Neon Grid
       ctx.strokeStyle = activeColor;
       ctx.globalAlpha = 0.22;
       ctx.lineWidth = 1;
@@ -527,12 +659,10 @@
       }
       ctx.globalAlpha = 1;
 
-      // Ground Line
       ctx.strokeStyle = activeColor;
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(0, GROUND_Y); ctx.lineTo(canvas.width, GROUND_Y); ctx.stroke();
 
-      // Trails
       trails.forEach(t => {
         ctx.save();
         ctx.translate(t.x + player.w / 2, t.y + player.h / 2);
@@ -544,7 +674,6 @@
       });
       ctx.globalAlpha = 1;
 
-      // Player Cube (100,000+ မှာ သက်တံ့ Gradient နဲ့ စီးဆင်းနေမယ်)
       const showPlayer = player.invincibleTimer === 0 || Math.floor(player.invincibleTimer / 5) % 2 === 0;
       if (showPlayer) {
         ctx.save();
@@ -616,17 +745,9 @@
       if (!gameRunning) {
         ctx.fillStyle = "rgba(9, 13, 22, 0.72)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = "#ffffff"; ctx.font = "bold 30px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("NEON DASH", canvas.width / 2, 128);
+        ctx.fillText("NEON DASH V4", canvas.width / 2, 128);
         ctx.font = "17px sans-serif"; ctx.fillStyle = activeColor;
         ctx.fillText("စတင်ရန် Space (သို့) မျက်နှာပြင်ကို နှိပ်ပါ", canvas.width / 2, 172);
-      } else if (gameOver) {
-        ctx.fillStyle = "rgba(9, 13, 22, 0.78)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#f43f5e"; ctx.font = "bold 32px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("GAME OVER!", canvas.width / 2, 118);
-        ctx.fillStyle = "#facc15"; ctx.font = "22px sans-serif";
-        ctx.fillText("Score: " + score, canvas.width / 2, 158);
-        ctx.fillStyle = "#ffffff"; ctx.font = "16px sans-serif";
-        ctx.fillText("ပြန်ဆော့ရန် နှိပ်ပါ", canvas.width / 2, 200);
       }
 
       ctx.restore();

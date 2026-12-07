@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Neon Dash V10 - Cyber Myanmar Warriors</title>
+  <title>Neon Dash V10 - Myanmar Warriors</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -40,8 +40,8 @@
       padding: 3px 8px;
       border-radius: 12px;
       background: #1e293b;
-      border: 1px solid #38bdf8;
-      color: #38bdf8;
+      border: 1px solid #f97316;
+      color: #f97316;
       font-weight: bold;
     }
     .status-pill { font-size: 12px; font-weight: bold; display: none; }
@@ -61,9 +61,9 @@
     .game-wrap { position: relative; width: 95%; max-width: 700px; }
     canvas {
       background: #070b14;
-      border: 2px solid #38bdf8;
+      border: 2px solid #f97316;
       border-radius: 12px;
-      box-shadow: 0 0 25px rgba(56, 189, 248, 0.25);
+      box-shadow: 0 0 25px rgba(249, 115, 22, 0.25);
       width: 100%;
       height: auto;
       display: block;
@@ -198,7 +198,7 @@
   <div id="sub-hud">
     <div id="hearts-display">❤️❤️❤️</div>
     <div class="hud-group" style="gap:6px;">
-      <div id="zone-badge">🌆 CYBER CITY</div>
+      <div id="zone-badge">🏛️ ပုဂံနေဝင်ချိန်</div>
       <div id="tier-badge">NEON CYAN (Next: 1,000)</div>
     </div>
   </div>
@@ -216,7 +216,7 @@
     </div>
   </div>
 
-  <div id="hint">Space / နှိပ်ပြီး ခုန်ပါ (၂ ဆင့်ခုန်ရ) | ⚔️ SHOP မှာ မြန်မာ့သူရဲကောင်းမှ နတ်စစ်သူကြီးအထိ ရွေးဝယ်နိုင်ပြီ!</div>
+  <div id="hint">Space / နှိပ်ပြီး ခုန်ပါ (၂ ဆင့်ခုန်ရ) | 🏛️ ပုဂံမှ နတ်ပြည်တာဝတိံသာအထိ မြန်မာ့သူရဲကောင်းများဖြင့် ပြေးလွှားပါ!</div>
 
   <div id="shop-modal">
     <div class="shop-card">
@@ -325,43 +325,44 @@
       { threshold: 100000, name: "🌈 RAINBOW", color: "RAINBOW" }
     ];
 
+    // မြန်မာ့ဒေသ ၅ ခု
     const ZONES = [
-      { name: "🌆 CYBER CITY",   color: "#38bdf8" },
-      { name: "🏜️ SUNSET PEAKS", color: "#f97316" },
-      { name: "☣️ TOXIC MATRIX", color: "#22c55e" },
-      { name: "🌋 CRIMSON CORE", color: "#ef4444" },
-      { name: "🌌 SPACE WARP",   color: "#c084fc" }
+      { name: "🏛️ ပုဂံနေဝင်ချိန်",      color: "#f97316" },
+      { name: "🏯 မန္တလေးနန်းမြို့ရိုး", color: "#ef4444" },
+      { name: "🎋 ဝါးတောနက်",           color: "#22c55e" },
+      { name: "🌋 ပုပ္ပားတောင်",          color: "#f59e0b" },
+      { name: "✨ နတ်ပြည်တာဝတိံသာ",    color: "#fde047" }
     ];
 
-    // --- 2. 5-Zone Procedural BGM & SFX Engine ---
+    // --- 2. Myanmar Pattala / Hsaing Waing 5-Zone BGM & SFX Engine ---
     let audioCtx = null, isMuted = false;
     let bgmStep = 0, bgmTimer = 0;
 
     const ZONE_TRACKS = [
-      { // 0: Cyber City
-        bass: [110, 110, 130.8, 110, 87.3, 87.3, 98, 130.8],
-        lead: [440, 0, 523.3, 659.3, 587.3, 0, 523.3, 392, 440, 0, 659.3, 784, 659.3, 523.3, 440, 0],
-        bType: "sawtooth", lType: "triangle", kickEvery: 4
+      { // 0: ပုဂံနေဝင်ချိန် (တည်ငြိမ်ခမ်းနားတဲ့ ပတ္တလားသံ)
+        bass: [130.8, 196.0, 146.8, 196.0, 164.8, 196.0, 146.8, 130.8],
+        lead: [523.3, 587.3, 659.3, 784.0, 659.3, 587.3, 523.3, 0, 440.0, 523.3, 587.3, 659.3, 587.3, 523.3, 440.0, 392.0],
+        lType: "triangle", siEvery: 4, waEvery: 2
       },
-      { // 1: Sunset Peaks
-        bass: [146.8, 146.8, 155.6, 146.8, 110, 146.8, 155.6, 185],
-        lead: [587.3, 622.3, 740, 622.3, 587.3, 0, 440, 587.3, 740, 784, 880, 740, 622.3, 587.3, 0, 440],
-        bType: "triangle", lType: "sine", kickEvery: 2
+      { // 1: မန္တလေးနန်းမြို့ရိုး (နန်းတွင်းဆိုင်းဝိုင်း စစ်ချီသံ)
+        bass: [146.8, 146.8, 220.0, 146.8, 164.8, 196.0, 220.0, 146.8],
+        lead: [587.3, 0, 659.3, 784.0, 880.0, 784.0, 659.3, 587.3, 880.0, 880.0, 784.0, 659.3, 587.3, 659.3, 587.3, 0],
+        lType: "triangle", siEvery: 2, waEvery: 4
       },
-      { // 2: Toxic Matrix
-        bass: [82.4, 164.8, 82.4, 123.5, 98, 164.8, 110, 82.4],
-        lead: [659.3, 0, 659.3, 784, 0, 987.8, 659.3, 0, 587.3, 659.3, 0, 493.9, 659.3, 784, 0, 587.3],
-        bType: "square", lType: "square", kickEvery: 4
+      { // 2: ဝါးတောနက် (မြန်ဆန်လျှို့ဝှက်တဲ့ ဝါးပတ္တလားသံ)
+        bass: [110.0, 164.8, 110.0, 146.8, 130.8, 164.8, 110.0, 98.0],
+        lead: [440.0, 523.3, 587.3, 659.3, 523.3, 440.0, 392.0, 440.0, 659.3, 587.3, 523.3, 440.0, 523.3, 587.3, 440.0, 0],
+        lType: "sine", siEvery: 4, waEvery: 2
       },
-      { // 3: Crimson Core
-        bass: [73.4, 73.4, 87.3, 73.4, 65.4, 65.4, 98, 87.3],
-        lead: [293.7, 0, 349.2, 293.7, 440, 0, 415.3, 349.2, 293.7, 293.7, 0, 261.6, 349.2, 0, 329.6, 0],
-        bType: "sawtooth", lType: "sawtooth", kickEvery: 2
+      { // 3: ပုပ္ပားတောင် (နတ်ဒိုး/ဆိုင်းဝိုင်း မြူးကြွသံ)
+        bass: [130.8, 130.8, 174.6, 196.0, 130.8, 174.6, 196.0, 174.6],
+        lead: [523.3, 659.3, 784.0, 784.0, 880.0, 784.0, 659.3, 523.3, 698.5, 659.3, 587.3, 523.3, 587.3, 659.3, 784.0, 0],
+        lType: "sawtooth", siEvery: 2, waEvery: 2
       },
-      { // 4: Space Warp
-        bass: [130.8, 196, 130.8, 220, 174.6, 261.6, 196, 246.9],
-        lead: [523.3, 659.3, 784, 1046.5, 784, 659.3, 587.3, 740, 880, 1174.7, 880, 740, 659.3, 784, 987.8, 1318.5],
-        bType: "sine", lType: "triangle", kickEvery: 4
+      { // 4: နတ်ပြည်တာဝတိံသာ (ကြည်လင်တောက်ပတဲ့ စောင်း/ကြေးဝိုင်းသံ)
+        bass: [196.0, 261.6, 220.0, 293.7, 261.6, 329.6, 293.7, 261.6],
+        lead: [784.0, 880.0, 1046.5, 880.0, 784.0, 659.3, 784.0, 1046.5, 1174.7, 1046.5, 880.0, 784.0, 659.3, 784.0, 880.0, 1046.5],
+        lType: "sine", siEvery: 4, waEvery: 4
       }
     ];
 
@@ -384,35 +385,61 @@
         const now = audioCtx.currentTime;
         const tr = ZONE_TRACKS[currentZone % ZONE_TRACKS.length];
 
-        if (bgmStep % tr.kickEvery === 0) {
+        // ပတ်မကြီး / ဗုံသံ
+        if (bgmStep % 4 === 0) {
           const kOsc = audioCtx.createOscillator(), kGain = audioCtx.createGain();
           kOsc.type = "sine";
-          kOsc.frequency.setValueAtTime(140, now);
-          kOsc.frequency.exponentialRampToValueAtTime(38, now + 0.09);
-          kGain.gain.setValueAtTime(0.14, now);
-          kGain.gain.exponentialRampToValueAtTime(0.004, now + 0.1);
+          kOsc.frequency.setValueAtTime(155, now);
+          kOsc.frequency.exponentialRampToValueAtTime(52, now + 0.11);
+          kGain.gain.setValueAtTime(0.16, now);
+          kGain.gain.exponentialRampToValueAtTime(0.004, now + 0.12);
           kOsc.connect(kGain); kGain.connect(audioCtx.destination);
-          kOsc.start(now); kOsc.stop(now + 0.1);
+          kOsc.start(now); kOsc.stop(now + 0.12);
         }
 
+        // စည်းသံ (Si)
+        if (bgmStep % tr.siEvery === 0) {
+          const sOsc = audioCtx.createOscillator(), sGain = audioCtx.createGain();
+          sOsc.type = "sine";
+          sOsc.frequency.setValueAtTime(2400, now);
+          sGain.gain.setValueAtTime(0.035, now);
+          sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          sOsc.connect(sGain); sGain.connect(audioCtx.destination);
+          sOsc.start(now); sOsc.stop(now + 0.08);
+        }
+
+        // ဝါးသံ (Wa)
+        if (bgmStep % tr.waEvery === 1) {
+          const wOsc = audioCtx.createOscillator(), wGain = audioCtx.createGain();
+          wOsc.type = "square";
+          wOsc.frequency.setValueAtTime(820, now);
+          wOsc.frequency.exponentialRampToValueAtTime(320, now + 0.03);
+          wGain.gain.setValueAtTime(0.03, now);
+          wGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          wOsc.connect(wGain); wGain.connect(audioCtx.destination);
+          wOsc.start(now); wOsc.stop(now + 0.035);
+        }
+
+        // ကြေးဝိုင်း Bass
         const bassFreq = tr.bass[bgmStep % tr.bass.length];
         const bOsc = audioCtx.createOscillator(), bGain = audioCtx.createGain();
-        bOsc.type = tr.bType;
+        bOsc.type = "triangle";
         bOsc.frequency.setValueAtTime(bassFreq, now);
-        bGain.gain.setValueAtTime(0.065, now);
+        bGain.gain.setValueAtTime(0.075, now);
         bGain.gain.exponentialRampToValueAtTime(0.004, now + 0.14);
         bOsc.connect(bGain); bGain.connect(audioCtx.destination);
         bOsc.start(now); bOsc.stop(now + 0.14);
 
+        // ပတ္တလား / စောင်း Lead
         const leadFreq = tr.lead[bgmStep % tr.lead.length];
         if (leadFreq > 0) {
           const lOsc = audioCtx.createOscillator(), lGain = audioCtx.createGain();
           lOsc.type = tr.lType;
           lOsc.frequency.setValueAtTime(leadFreq, now);
-          lGain.gain.setValueAtTime(0.055, now);
-          lGain.gain.exponentialRampToValueAtTime(0.004, now + 0.13);
+          lGain.gain.setValueAtTime(0.065, now);
+          lGain.gain.exponentialRampToValueAtTime(0.003, now + 0.11);
           lOsc.connect(lGain); lGain.connect(audioCtx.destination);
-          lOsc.start(now); lOsc.stop(now + 0.13);
+          lOsc.start(now); lOsc.stop(now + 0.11);
         }
         bgmStep++;
       } catch (e) {}
@@ -483,26 +510,23 @@
     let currentTierIndex = 0, currentZone = 0, isRainbowMode = false;
     let speed = 6.2, frame = 0, gridOffset = 0, shakeTimer = 0;
 
-    // Background Props
+    // Myanmar Zone Background Props
     const stars = Array.from({ length: 42 }, () => ({
       x: Math.random() * canvas.width, y: Math.random() * (GROUND_Y - 15),
       size: Math.random() * 2 + 1, speedFactor: Math.random() * 0.4 + 0.15
     }));
-    const buildings = [];
-    let bx = 0;
-    while (bx < canvas.width + 120) {
-      const bw = 38 + Math.random() * 44, bh = 65 + Math.random() * 115;
-      buildings.push({ x: bx, w: bw, h: bh, winSeed: Math.floor(Math.random() * 100) });
-      bx += bw + 6;
-    }
-    const mountains = Array.from({ length: 7 }, (_, i) => ({
-      x: i * 140, w: 180 + Math.random() * 70, h: 75 + Math.random() * 65
+    const pagodas = Array.from({ length: 8 }, (_, i) => ({
+      x: i * 115 + Math.random() * 25, w: 36 + Math.random() * 22, h: 68 + Math.random() * 68
     }));
-    const matrixCols = Array.from({ length: 24 }, (_, i) => ({
-      x: i * 30 + 10, y: Math.random() * GROUND_Y, spd: 2 + Math.random() * 3
+    const wallTowers = Array.from({ length: 4 }, (_, i) => ({ x: i * 240 + 40 }));
+    const bamboos = Array.from({ length: 18 }, (_, i) => ({
+      x: i * 44 + Math.random() * 14, w: 7 + Math.random() * 6, shade: Math.random() > 0.5 ? "#14532d" : "#166534"
     }));
-    const speedLines = Array.from({ length: 14 }, () => ({
-      x: Math.random() * canvas.width, y: Math.random() * (GROUND_Y - 10), len: 28 + Math.random() * 55
+    const popaPeaks = Array.from({ length: 5 }, (_, i) => ({
+      x: i * 185, w: 170 + Math.random() * 60, h: 85 + Math.random() * 65, isTaungKalat: i === 2
+    }));
+    const heavenClouds = Array.from({ length: 9 }, (_, i) => ({
+      x: i * 100, y: 40 + Math.random() * 150, w: 65 + Math.random() * 45
     }));
 
     const player = {
@@ -551,7 +575,7 @@
       const z = ZONES[zoneIdx];
       if (zoneIdx !== currentZone && announce && gameRunning) {
         playSound("evolve");
-        spawnFloatingText(canvas.width / 2, 70, `ZONE: ${z.name}${isOverdrive ? " ⚡" : ""}!`, z.color);
+        spawnFloatingText(canvas.width / 2, 70, `ဒေသသစ်: ${z.name}${isOverdrive ? " ⚡" : ""}!`, z.color);
       }
       currentZone = zoneIdx;
       zoneBadgeEl.innerText = z.name + (isOverdrive ? " ⚡" : "");
@@ -747,7 +771,6 @@
       const isReady = img && img.complete && img.naturalWidth > 0;
 
       if (!isReady) {
-        // Fallback while PNG is loading
         ctx.fillStyle = glowColor;
         ctx.globalAlpha = isTrail ? trailAlpha : 1;
         ctx.beginPath();
@@ -761,38 +784,28 @@
       const isRoyal = skinId === "king" || skinId === "crown" || skinId === "paladin" || skinId === "star";
       const drawSize = isGod ? 78 : (isRoyal ? 72 : 66);
 
-      let bobY = 0;
-      let tilt = 0;
-      let scaleX = 1;
-      let scaleY = 1;
+      let bobY = 0, tilt = 0, scaleX = 1, scaleY = 1;
 
       if (!isTrail) {
         if (isGod) {
-          // Floating celestial glide
           bobY = Math.sin(Date.now() / 130) * 5 - 8;
           tilt = isJumping ? Math.max(-0.2, Math.min(0.2, player.dy * 0.018)) : 0.06;
         } else if (isJumping) {
           tilt = Math.max(-0.24, Math.min(0.24, player.dy * 0.02));
-          scaleX = 0.94;
-          scaleY = 1.07;
+          scaleX = 0.94; scaleY = 1.07;
         } else {
-          // Lively running bob + lean
           bobY = -Math.abs(Math.sin(cycle)) * 6;
           tilt = 0.04 + Math.sin(cycle) * 0.07;
           scaleX = 1 + Math.sin(cycle * 2) * 0.035;
           scaleY = 1 - Math.sin(cycle * 2) * 0.035;
         }
 
-        // Juicy landing squash
         if (player.landSquash > 0 && !isGod) {
           const sq = player.landSquash / 8;
-          scaleX += 0.16 * sq;
-          scaleY -= 0.14 * sq;
-          bobY += 3 * sq;
+          scaleX += 0.16 * sq; scaleY -= 0.14 * sq; bobY += 3 * sq;
         }
       }
 
-      // Ground contact shadow when running on floor
       if (!isTrail && !isJumping) {
         ctx.save();
         ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
@@ -900,26 +913,24 @@
       bgmTimer++;
       if (bgmTimer >= beatInterval) { bgmTimer = 0; playBgmStep(); }
 
-      const starMult = currentZone === 4 ? 2.5 : 1;
       stars.forEach(s => {
-        s.x -= speed * s.speedFactor * starMult;
+        s.x -= speed * s.speedFactor * (currentZone === 4 ? 1.8 : 1);
         if (s.x < 0) { s.x = canvas.width; s.y = Math.random() * (GROUND_Y - 15); }
       });
 
       if (currentZone === 0) {
-        buildings.forEach(b => {
-          b.x -= speed * 0.25;
-          if (b.x + b.w < 0) { b.x = Math.max(...buildings.map(o => o.x + o.w)) + 6; b.h = 65 + Math.random() * 115; }
+        pagodas.forEach(p => {
+          p.x -= speed * 0.25;
+          if (p.x + p.w < -20) { p.x = canvas.width + 40 + Math.random() * 50; p.h = 68 + Math.random() * 68; }
         });
-      } else if (currentZone === 1 || currentZone === 3) {
-        mountains.forEach(m => { m.x -= speed * 0.3; if (m.x + m.w < 0) m.x = canvas.width + 20; });
+      } else if (currentZone === 1) {
+        wallTowers.forEach(t => { t.x -= speed * 0.35; if (t.x < -100) t.x = canvas.width + 120; });
       } else if (currentZone === 2) {
-        matrixCols.forEach(c => { c.y += c.spd; if (c.y > GROUND_Y) c.y = -20; });
+        bamboos.forEach(b => { b.x -= speed * 0.4; if (b.x + b.w < 0) b.x = canvas.width + 20; });
+      } else if (currentZone === 3) {
+        popaPeaks.forEach(m => { m.x -= speed * 0.28; if (m.x + m.w < 0) m.x = canvas.width + 30; });
       } else if (currentZone === 4) {
-        speedLines.forEach(l => {
-          l.x -= speed * 2.2;
-          if (l.x + l.len < 0) { l.x = canvas.width + Math.random() * 100; l.y = Math.random() * (GROUND_Y - 10); }
-        });
+        heavenClouds.forEach(c => { c.x -= speed * 0.35; if (c.x + c.w < -20) { c.x = canvas.width + 40; c.y = 35 + Math.random() * 145; } });
       }
 
       if (frame % 260 === 0 && speed < MAX_SPEED) speed = Math.min(MAX_SPEED, speed + 0.45);
@@ -933,7 +944,6 @@
         if (trails[i].alpha <= 0) trails.splice(i, 1);
       }
 
-      // Player Physics
       const wasOnSurface = player.onSurface;
       const prevBottom = player.y + player.h;
       player.dy += player.gravity;
@@ -957,9 +967,7 @@
         player.isFlipping = false; player.flipAngle = 0; player.onSurface = true;
       }
 
-      if (!wasOnSurface && player.onSurface) {
-        player.landSquash = 8;
-      }
+      if (!wasOnSurface && player.onSurface) player.landSquash = 8;
 
       if (player.onSurface) {
         player.runCycle += speed * 0.06;
@@ -976,11 +984,11 @@
       if (frame % spawnRate === 0 && !hasRecentGroundObj(105)) {
         const r = Math.random();
         if (score >= 120 && r < 0.28) {
-          obstacles.push({ type: "drone", x: canvas.width, baseY: GROUND_Y - 82, y: GROUND_Y - 82, w: 40, h: 24, phase: Math.random() * Math.PI * 2 });
+          obstacles.push({ type: "drone", x: canvas.width, baseY: GROUND_Y - 82, y: GROUND_Y - 82, w: 36, h: 30, phase: Math.random() * Math.PI * 2 });
         } else if (score >= 220 && r < 0.52) {
           obstacles.push({ type: "saw", x: canvas.width, y: GROUND_Y - 36, w: 36, h: 36, rot: 0 });
         } else if (score >= 350 && r < 0.72) {
-          obstacles.push({ type: "laser", x: canvas.width, y: GROUND_Y - 86, w: 20, h: 86 });
+          obstacles.push({ type: "laser", x: canvas.width, y: GROUND_Y - 86, w: 22, h: 86 });
         } else {
           const count = score > 300 ? (Math.random() < 0.5 ? 2 : 3) : (Math.random() < 0.5 ? 1 : 2);
           obstacles.push({ type: "spike", x: canvas.width, y: GROUND_Y - 34, w: count * 22, h: 34, count });
@@ -1033,9 +1041,10 @@
         let obs = obstacles[i];
         if (obs.type === "drone") {
           obs.x -= speed * 1.1; obs.phase += 0.085; obs.y = obs.baseY + Math.sin(obs.phase) * 24;
+          if (frame % 3 === 0) particles.push({ x: obs.x + obs.w, y: obs.y + obs.h / 2, vx: 2, vy: (Math.random() - 0.5) * 2, life: 10, color: "#f97316" });
         } else if (obs.type === "saw") {
           obs.x -= speed * 1.18; obs.rot -= 0.25;
-          if (frame % 4 === 0) particles.push({ x: obs.x + obs.w / 2, y: GROUND_Y - 2, vx: 2 + Math.random() * 2, vy: -1.5 - Math.random() * 2, life: 12, color: "#fb923c" });
+          if (frame % 4 === 0) particles.push({ x: obs.x + obs.w / 2, y: GROUND_Y - 2, vx: 2 + Math.random() * 2, vy: -1.5 - Math.random() * 2, life: 12, color: "#facc15" });
         } else {
           obs.x -= speed;
         }
@@ -1129,128 +1138,180 @@
       }
     }
 
-    // --- 9. 5 Dynamic Zones Renderer ---
+    // --- 9. Myanmar 5-Zone Background Renderer ---
     function drawZoneBackground() {
       const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-      if (currentZone === 0) { sky.addColorStop(0, "#070b14"); sky.addColorStop(1, "#1e1b4b"); }
-      else if (currentZone === 1) { sky.addColorStop(0, "#1a0b2e"); sky.addColorStop(0.65, "#4c1d95"); sky.addColorStop(1, "#c2410c"); }
-      else if (currentZone === 2) { sky.addColorStop(0, "#02140a"); sky.addColorStop(1, "#064e3b"); }
-      else if (currentZone === 3) { sky.addColorStop(0, "#1c0505"); sky.addColorStop(1, "#7f1d1d"); }
-      else { sky.addColorStop(0, "#02040a"); sky.addColorStop(1, "#0f0728"); }
+      if (currentZone === 0) { // ပုဂံနေဝင်ချိန်
+        sky.addColorStop(0, "#1c0f2e"); sky.addColorStop(0.55, "#9a3412"); sky.addColorStop(1, "#f59e0b");
+      } else if (currentZone === 1) { // မန္တလေးနန်းမြို့ရိုး
+        sky.addColorStop(0, "#14091c"); sky.addColorStop(0.7, "#450a0a"); sky.addColorStop(1, "#7f1d1d");
+      } else if (currentZone === 2) { // ဝါးတောနက်
+        sky.addColorStop(0, "#02140a"); sky.addColorStop(1, "#064e3b");
+      } else if (currentZone === 3) { // ပုပ္ပားတောင်
+        sky.addColorStop(0, "#1a0808"); sky.addColorStop(0.6, "#7c2d12"); sky.addColorStop(1, "#b45309");
+      } else { // နတ်ပြည်တာဝတိံသာ
+        sky.addColorStop(0, "#0c0a2e"); sky.addColorStop(0.55, "#312e81"); sky.addColorStop(1, "#ca8a04");
+      }
       ctx.fillStyle = sky; ctx.fillRect(0, 0, canvas.width, GROUND_Y);
 
-      ctx.fillStyle = currentZone === 1 ? "#1a0926" : currentZone === 2 ? "#02140a" : currentZone === 3 ? "#1c0505" : "#070b14";
+      ctx.fillStyle = currentZone === 0 ? "#291408" : currentZone === 1 ? "#2b0b0b" : currentZone === 2 ? "#041c0d" : currentZone === 3 ? "#240e06" : "#1c1917";
       ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
 
-      ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
       stars.forEach(s => {
-        if (currentZone === 4) ctx.fillRect(s.x, s.y, s.size * 6, 1.5);
-        else ctx.fillRect(s.x, s.y, s.size, s.size);
+        ctx.fillStyle = currentZone === 2 ? "rgba(163, 230, 53, 0.75)" : currentZone === 4 ? "rgba(253, 224, 71, 0.85)" : "rgba(255, 255, 255, 0.45)";
+        ctx.fillRect(s.x, s.y, s.size, s.size);
       });
 
       if (currentZone === 0) {
-        buildings.forEach(b => {
-          const by = GROUND_Y - b.h;
-          ctx.fillStyle = "rgba(15, 23, 42, 0.85)"; ctx.fillRect(b.x, by, b.w, b.h);
-          ctx.strokeStyle = "rgba(56, 189, 248, 0.18)"; ctx.lineWidth = 1; ctx.strokeRect(b.x, by, b.w, b.h);
-          ctx.fillStyle = "rgba(56, 189, 248, 0.3)";
-          for (let wy = by + 10; wy < GROUND_Y - 12; wy += 14)
-            for (let wx = b.x + 7; wx < b.x + b.w - 10; wx += 12)
-              if ((wx + wy + b.winSeed) % 3 !== 0) ctx.fillRect(wx, wy, 5, 6);
+        // ပုဂံနေဝင်ချိန်
+        const sunGrad = ctx.createRadialGradient(canvas.width * 0.75, 165, 10, canvas.width * 0.75, 165, 65);
+        sunGrad.addColorStop(0, "#fef08a"); sunGrad.addColorStop(1, "rgba(249, 115, 22, 0.1)");
+        ctx.fillStyle = sunGrad; ctx.beginPath(); ctx.arc(canvas.width * 0.75, 165, 65, 0, Math.PI * 2); ctx.fill();
+
+        pagodas.forEach(p => {
+          const cx = p.x + p.w / 2;
+          ctx.fillStyle = "rgba(41, 15, 8, 0.9)";
+          ctx.fillRect(p.x, GROUND_Y - p.h * 0.35, p.w, p.h * 0.35);
+          ctx.fillRect(p.x + p.w * 0.15, GROUND_Y - p.h * 0.55, p.w * 0.7, p.h * 0.22);
+          ctx.beginPath();
+          ctx.moveTo(p.x + p.w * 0.22, GROUND_Y - p.h * 0.55);
+          ctx.lineTo(cx, GROUND_Y - p.h);
+          ctx.lineTo(p.x + p.w * 0.78, GROUND_Y - p.h * 0.55);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(cx, GROUND_Y - p.h); ctx.lineTo(cx, GROUND_Y - p.h - 10); ctx.stroke();
         });
-      } else if (currentZone === 1 || currentZone === 3) {
-        if (currentZone === 1) {
-          const sunGrad = ctx.createLinearGradient(0, 95, 0, 225);
-          sunGrad.addColorStop(0, "#fde047"); sunGrad.addColorStop(1, "#f43f5e");
-          ctx.fillStyle = sunGrad; ctx.beginPath(); ctx.arc(canvas.width * 0.72, 165, 58, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#4c1d95";
-          for (let sy = 162; sy < 225; sy += 10) ctx.fillRect(canvas.width * 0.72 - 60, sy, 120, 3);
+      } else if (currentZone === 1) {
+        // မန္တလေးနန်းမြို့ရိုး
+        const wallY = GROUND_Y - 58;
+        ctx.fillStyle = "#5c1414"; ctx.fillRect(0, wallY, canvas.width, 58);
+        ctx.fillStyle = "#7f1d1d";
+        for (let wx = -(gridOffset * 0.35) % 32; wx < canvas.width + 32; wx += 32) {
+          ctx.fillRect(wx, wallY - 12, 18, 12);
         }
-        mountains.forEach(m => {
-          ctx.fillStyle = currentZone === 3 ? "rgba(45, 10, 10, 0.92)" : "rgba(24, 12, 46, 0.9)";
-          ctx.beginPath(); ctx.moveTo(m.x, GROUND_Y); ctx.lineTo(m.x + m.w / 2, GROUND_Y - m.h); ctx.lineTo(m.x + m.w, GROUND_Y); ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = currentZone === 3 ? "rgba(249, 115, 22, 0.45)" : "rgba(244, 63, 94, 0.35)";
-          ctx.lineWidth = 1.5; ctx.stroke();
+        wallTowers.forEach(t => {
+          ctx.fillStyle = "#3f0c0c"; ctx.fillRect(t.x - 18, wallY - 36, 36, 36);
+          ctx.fillStyle = "#991b1b"; ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.2;
+          for (let tier = 0; tier < 3; tier++) {
+            const tw = 52 - tier * 14, ty = wallY - 34 - tier * 14;
+            ctx.beginPath();
+            ctx.moveTo(t.x - tw / 2, ty); ctx.lineTo(t.x, ty - 14); ctx.lineTo(t.x + tw / 2, ty);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
         });
       } else if (currentZone === 2) {
-        ctx.fillStyle = "rgba(34, 197, 94, 0.35)"; ctx.font = "12px monospace";
-        matrixCols.forEach(c => { ctx.fillText("10", c.x, c.y); ctx.fillText("01", c.x, c.y - 16); });
-      } else if (currentZone === 4) {
-        ctx.strokeStyle = "rgba(192, 132, 252, 0.35)"; ctx.lineWidth = 1.5;
-        speedLines.forEach(l => { ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(l.x + l.len, l.y); ctx.stroke(); });
+        // ဝါးတောနက်
+        bamboos.forEach(b => {
+          ctx.fillStyle = b.shade; ctx.fillRect(b.x, 0, b.w, GROUND_Y);
+          ctx.fillStyle = "#4ade80";
+          for (let ny = 24; ny < GROUND_Y; ny += 38) ctx.fillRect(b.x - 1, ny, b.w + 2, 2);
+        });
+      } else if (currentZone === 3) {
+        // ပုပ္ပားတောင်
+        popaPeaks.forEach(m => {
+          ctx.fillStyle = "rgba(38, 14, 8, 0.92)";
+          ctx.beginPath();
+          if (m.isTaungKalat) {
+            ctx.moveTo(m.x, GROUND_Y); ctx.lineTo(m.x + m.w * 0.35, GROUND_Y - m.h);
+            ctx.lineTo(m.x + m.w * 0.65, GROUND_Y - m.h); ctx.lineTo(m.x + m.w, GROUND_Y);
+          } else {
+            ctx.moveTo(m.x, GROUND_Y); ctx.lineTo(m.x + m.w / 2, GROUND_Y - m.h); ctx.lineTo(m.x + m.w, GROUND_Y);
+          }
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.35)"; ctx.lineWidth = 1.5; ctx.stroke();
+          if (m.isTaungKalat) {
+            ctx.fillStyle = "#facc15";
+            ctx.fillRect(m.x + m.w * 0.44, GROUND_Y - m.h - 14, m.w * 0.12, 14);
+            ctx.beginPath();
+            ctx.moveTo(m.x + m.w * 0.44, GROUND_Y - m.h - 14);
+            ctx.lineTo(m.x + m.w * 0.5, GROUND_Y - m.h - 26);
+            ctx.lineTo(m.x + m.w * 0.56, GROUND_Y - m.h - 14);
+            ctx.closePath(); ctx.fill();
+          }
+        });
+      } else {
+        // နတ်ပြည်တာဝတိံသာ
+        heavenClouds.forEach(c => {
+          ctx.fillStyle = "rgba(253, 224, 71, 0.22)";
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, c.w * 0.3, 0, Math.PI * 2);
+          ctx.arc(c.x + c.w * 0.25, c.y - 8, c.w * 0.36, 0, Math.PI * 2);
+          ctx.arc(c.x + c.w * 0.55, c.y, c.w * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+        });
       }
     }
 
-    // --- 10. Animated Hazard Enemies ---
+    // --- 10. Myanmar Obstacles Renderer ---
     function drawObstacle(obs) {
       if (obs.type === "spike") {
+        // ဝါးချွန်ထောင်ချောက်
         const sw = obs.w / obs.count;
-        const pulse = 10 + Math.sin(Date.now() / 80) * 5;
-        ctx.fillStyle = "#1e293b";
+        ctx.fillStyle = "#78350f";
         ctx.fillRect(obs.x, obs.y + obs.h - 6, obs.w, 6);
         for (let k = 0; k < obs.count; k++) {
           const sx = obs.x + k * sw;
-          ctx.fillStyle = "#1e1b2e";
-          ctx.shadowBlur = pulse; ctx.shadowColor = "#ef4444";
+          ctx.fillStyle = "#4d7c0f";
           ctx.beginPath();
-          ctx.moveTo(sx + 1, obs.y + obs.h - 5);
+          ctx.moveTo(sx + 2, obs.y + obs.h - 5);
           ctx.lineTo(sx + sw / 2, obs.y);
-          ctx.lineTo(sx + sw - 1, obs.y + obs.h - 5);
+          ctx.lineTo(sx + sw - 2, obs.y + obs.h - 5);
           ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2; ctx.stroke();
-          ctx.fillStyle = "#fca5a5";
+          ctx.fillStyle = "#fef08a";
           ctx.beginPath();
-          ctx.moveTo(sx + sw / 2, obs.y + 4);
-          ctx.lineTo(sx + sw / 2 - 2.5, obs.y + obs.h - 8);
-          ctx.lineTo(sx + sw / 2 + 2.5, obs.y + obs.h - 8);
+          ctx.moveTo(sx + sw / 2, obs.y);
+          ctx.lineTo(sx + sw / 2 - 3, obs.y + 11);
+          ctx.lineTo(sx + sw / 2 + 3, obs.y + 11);
           ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 1.2; ctx.stroke();
         }
       } else if (obs.type === "saw") {
+        // မီးစကြာဝိုင်း
         const cx = obs.x + obs.w / 2, cy = obs.y + obs.h / 2, r = obs.w / 2;
         ctx.save(); ctx.translate(cx, cy); ctx.rotate(obs.rot);
-        ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2;
-        ctx.shadowBlur = 14; ctx.shadowColor = "#ea580c";
+        ctx.fillStyle = "#f97316"; ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2;
+        ctx.shadowBlur = 16; ctx.shadowColor = "#ef4444";
         ctx.beginPath();
-        const teeth = 10;
+        const teeth = 8;
         for (let i = 0; i < teeth * 2; i++) {
-          const rad = i % 2 === 0 ? r : r * 0.62;
+          const rad = i % 2 === 0 ? r : r * 0.55;
           const a = (i * Math.PI) / teeth;
           const x = Math.cos(a) * rad, y = Math.sin(a) * rad;
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#090d16"; ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#7f1d1d"; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       } else if (obs.type === "drone") {
+        // ဘီလူးမီးလုံးပျံ
         const cx = obs.x + obs.w / 2, cy = obs.y + obs.h / 2;
-        ctx.fillStyle = "rgba(239, 68, 68, 0.22)";
+        ctx.shadowBlur = 16; ctx.shadowColor = "#ef4444";
+        ctx.fillStyle = "#f97316";
         ctx.beginPath();
-        ctx.moveTo(obs.x + 4, cy);
-        ctx.lineTo(obs.x - 36, cy - 14);
-        ctx.lineTo(obs.x - 36, cy + 14);
+        ctx.moveTo(cx, cy - 13); ctx.lineTo(cx + 26, cy); ctx.lineTo(cx, cy + 13);
         ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2;
-        ctx.shadowBlur = 12; ctx.shadowColor = "#ef4444";
-        ctx.beginPath(); ctx.ellipse(cx, cy, obs.w / 2, obs.h / 2 - 1, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(cx - 9, cy, 4.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(cx - 10, cy - 1, 1.5, 0, Math.PI * 2); ctx.fill();
-        const rw = 10 + Math.sin(Date.now() / 25) * 8;
-        ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(cx - rw, cy - 12); ctx.lineTo(cx + rw, cy - 12); ctx.stroke();
-      } else if (obs.type === "laser") {
-        ctx.fillStyle = "#334155";
-        ctx.fillRect(obs.x, obs.y + obs.h - 10, obs.w, 10);
-        ctx.fillRect(obs.x + 2, obs.y, obs.w - 4, 8);
-        const flicker = 14 + Math.random() * 10;
-        ctx.fillStyle = "#ef4444"; ctx.shadowBlur = flicker; ctx.shadowColor = "#dc2626";
-        ctx.fillRect(obs.x + 5, obs.y + 7, obs.w - 10, obs.h - 16);
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath(); ctx.arc(cx - 5, cy - 3, 2.8, 0, Math.PI * 2); ctx.arc(cx + 3, cy - 3, 2.8, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#ffffff";
-        ctx.fillRect(obs.x + 8, obs.y + 7, obs.w - 16, obs.h - 16);
-        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.moveTo(obs.x + obs.w / 2, obs.y + 8);
-        for (let ly = obs.y + 18; ly < obs.y + obs.h - 10; ly += 14) {
+        ctx.moveTo(cx - 6, cy + 4); ctx.lineTo(cx - 4, cy + 9); ctx.lineTo(cx - 2, cy + 4);
+        ctx.moveTo(cx + 1, cy + 4); ctx.lineTo(cx + 3, cy + 9); ctx.lineTo(cx + 5, cy + 4);
+        ctx.fill();
+      } else if (obs.type === "laser") {
+        // မှော်မီးတိုင်
+        ctx.fillStyle = "#78350f"; ctx.fillRect(obs.x, obs.y + obs.h - 10, obs.w, 10);
+        ctx.fillStyle = "#facc15"; ctx.fillRect(obs.x + 2, obs.y + obs.h - 12, obs.w - 4, 3);
+        const flicker = 14 + Math.random() * 10;
+        ctx.fillStyle = "#f97316"; ctx.shadowBlur = flicker; ctx.shadowColor = "#ef4444";
+        ctx.fillRect(obs.x + 4, obs.y + 4, obs.w - 8, obs.h - 15);
+        ctx.fillStyle = "#fef08a"; ctx.fillRect(obs.x + 8, obs.y + 4, obs.w - 16, obs.h - 15);
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(obs.x + obs.w / 2, obs.y + 4);
+        for (let ly = obs.y + 16; ly < obs.y + obs.h - 12; ly += 12) {
           ctx.lineTo(obs.x + obs.w / 2 + (Math.random() - 0.5) * 10, ly);
         }
         ctx.stroke();
@@ -1272,18 +1333,19 @@
 
       drawZoneBackground();
 
-      ctx.strokeStyle = activeColor; ctx.globalAlpha = 0.24; ctx.lineWidth = 1;
+      const groundColor = ZONES[currentZone].color;
+      ctx.strokeStyle = groundColor; ctx.globalAlpha = 0.28; ctx.lineWidth = 1;
       for (let x = -gridOffset; x < canvas.width; x += 40) {
         ctx.beginPath(); ctx.moveTo(x, GROUND_Y); ctx.lineTo(x - 25, canvas.height); ctx.stroke();
       }
       ctx.globalAlpha = 1;
 
-      ctx.strokeStyle = activeColor; ctx.lineWidth = 3;
+      ctx.strokeStyle = groundColor; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(0, GROUND_Y); ctx.lineTo(canvas.width, GROUND_Y); ctx.stroke();
 
       platforms.forEach(pl => {
         ctx.fillStyle = "#1e293b"; ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-        ctx.fillStyle = "#38bdf8"; ctx.shadowBlur = 10; ctx.shadowColor = "#38bdf8";
+        ctx.fillStyle = "#facc15"; ctx.shadowBlur = 10; ctx.shadowColor = "#facc15";
         ctx.fillRect(pl.x, pl.y, pl.w, 3); ctx.shadowBlur = 0;
       });
 
@@ -1359,7 +1421,7 @@
         ctx.fillStyle = "#ffffff"; ctx.font = "bold 28px sans-serif"; ctx.textAlign = "center";
         ctx.fillText("NEON DASH V10", canvas.width / 2, 120);
         ctx.font = "bold 15px sans-serif"; ctx.fillStyle = "#facc15";
-        ctx.fillText("CYBER-MYANMAR WARRIORS EDITION", canvas.width / 2, 148);
+        ctx.fillText("MYANMAR WARRIORS EDITION", canvas.width / 2, 148);
         ctx.font = "16px sans-serif"; ctx.fillStyle = activeColor;
         ctx.fillText("စတင်ရန် Space (သို့) မျက်နှာပြင်ကို နှိပ်ပါ", canvas.width / 2, 184);
       }

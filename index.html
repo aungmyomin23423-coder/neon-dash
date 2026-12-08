@@ -17,36 +17,41 @@
       align-items: center;
       justify-content: center;
       height: 100vh;
+      height: 100dvh;
+      padding: 4px 8px;
+      gap: 4px;
       overflow: hidden;
       user-select: none;
       touch-action: manipulation;
     }
     #hud, #sub-hud {
-      width: 95%;
+      width: 96%;
       max-width: 700px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 5px 8px;
+      padding: 2px 6px;
       gap: 6px;
+      flex-shrink: 0;
     }
-    #hud { font-size: 14px; font-weight: bold; }
+    #hud { font-size: 13px; font-weight: bold; }
     .hud-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .score-val { color: #38bdf8; }
     .high-val { color: #facc15; }
     .coin-val { color: #fde047; }
-    #hearts-display { font-size: 15px; letter-spacing: 2px; }
+    #hearts-display { font-size: 14px; letter-spacing: 1px; white-space: nowrap; }
     .heart-empty { opacity: 0.22; filter: grayscale(100%); }
     #zone-badge, #tier-badge {
       font-size: 11px;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 12px;
       background: #1e293b;
       border: 1px solid #f97316;
       color: #f97316;
       font-weight: bold;
+      white-space: nowrap;
     }
-    .status-pill { font-size: 12px; font-weight: bold; display: none; }
+    .status-pill { font-size: 12px; font-weight: bold; display: none; white-space: nowrap; }
     #shield-status { color: #4ade80; }
     #magnet-status { color: #38bdf8; }
     .icon-btn {
@@ -60,7 +65,12 @@
       font-weight: bold;
     }
     #shop-btn { border-color: #facc15; color: #facc15; }
-    .game-wrap { position: relative; width: 95%; max-width: 700px; }
+    .game-wrap {
+      position: relative;
+      width: min(96vw, 700px, calc((100vh - 82px) * 2.1875));
+      width: min(96vw, 700px, calc((100dvh - 82px) * 2.1875));
+      flex-shrink: 0;
+    }
     canvas {
       background: #070b14;
       border: 2px solid #f97316;
@@ -82,7 +92,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 14px;
+      padding: 12px;
       text-align: center;
     }
     .canvas-overlay.show { display: flex; }
@@ -93,10 +103,10 @@
       background: linear-gradient(180deg, rgba(15, 23, 42, 0.94), rgba(9, 13, 22, 0.96));
     }
 
-    .home-header { display: flex; align-items: center; gap: 12px; margin-bottom: 2px; }
+    .home-header { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
     .home-avatar {
-      width: 58px;
-      height: 58px;
+      width: 52px;
+      height: 52px;
       object-fit: contain;
       background: #0f172a;
       border: 2px solid #facc15;
@@ -105,14 +115,14 @@
       box-shadow: 0 0 15px rgba(250, 204, 21, 0.3);
     }
     .home-title-box { text-align: left; }
-    .home-title { font-size: 22px; font-weight: bold; color: #facc15; letter-spacing: 0.5px; }
+    .home-title { font-size: 20px; font-weight: bold; color: #facc15; letter-spacing: 0.5px; }
     .home-sub { font-size: 12px; color: #38bdf8; margin-top: 2px; font-weight: bold; }
     .home-stats { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
 
     .home-menu {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 7px;
       width: 100%;
       max-width: 440px;
       margin-top: 4px;
@@ -120,7 +130,7 @@
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 9px 14px;
+      padding: 8px 12px;
       font-size: 13px;
       font-weight: bold;
       cursor: pointer;
@@ -131,8 +141,8 @@
       grid-column: span 2;
       background: linear-gradient(135deg, #22c55e, #16a34a);
       color: #052e16;
-      font-size: 16px;
-      padding: 11px;
+      font-size: 15px;
+      padding: 10px;
       box-shadow: 0 0 18px rgba(34, 197, 94, 0.4);
     }
     .btn-menu {
@@ -145,10 +155,10 @@
     .btn-menu.purple { border-color: #c084fc; color: #e9d5ff; }
     .btn-menu.orange { border-color: #f97316; color: #fed7aa; }
 
-    .go-title { font-size: 25px; font-weight: bold; color: #f43f5e; }
-    .go-score { font-size: 16px; color: #facc15; font-weight: bold; }
+    .go-title { font-size: 24px; font-weight: bold; color: #f43f5e; }
+    .go-score { font-size: 15px; color: #facc15; font-weight: bold; }
     .go-sub { font-size: 12px; color: #94a3b8; }
-    .go-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+    .go-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
     .btn-revive {
       background: linear-gradient(135deg, #f59e0b, #eab308);
       color: #090d16;
@@ -171,14 +181,14 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
       z-index: 50;
     }
     .modal-backdrop.show { display: flex; }
     .modal-card {
       width: 100%;
       max-width: 480px;
-      max-height: 86vh;
+      max-height: 90dvh;
       background: #0f172a;
       border: 2px solid #facc15;
       border-radius: 16px;
@@ -188,29 +198,29 @@
       box-shadow: 0 0 30px rgba(250, 204, 21, 0.2);
     }
     .modal-header {
-      padding: 13px 16px;
+      padding: 10px 14px;
       background: #1e293b;
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid #334155;
     }
-    .modal-title { font-size: 16px; font-weight: bold; color: #facc15; }
-    .shop-tabs { display: flex; background: #1e293b; padding: 0 12px 10px 12px; gap: 8px; }
+    .modal-title { font-size: 15px; font-weight: bold; color: #facc15; }
+    .shop-tabs { display: flex; background: #1e293b; padding: 0 12px 8px 12px; gap: 8px; }
     .tab-btn {
-      flex: 1; padding: 8px; border-radius: 8px;
+      flex: 1; padding: 7px; border-radius: 8px;
       border: 1px solid #334155; background: #0f172a; color: #94a3b8;
-      font-size: 14px; font-weight: bold; cursor: pointer;
+      font-size: 13px; font-weight: bold; cursor: pointer;
     }
     .tab-btn.active { background: #38bdf8; color: #090d16; border-color: #38bdf8; }
-    .modal-body { padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
+    .modal-body { padding: 10px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
 
     .shop-item {
       background: #1e293b; border: 1px solid #334155; border-radius: 10px;
-      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .warrior-thumb {
-      width: 46px; height: 46px; object-fit: contain;
+      width: 44px; height: 44px; object-fit: contain;
       background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 2px; flex-shrink: 0;
     }
     .item-info { flex: 1; }
@@ -250,7 +260,31 @@
     .toggle-on { background: #22c55e; color: #052e16; }
     .toggle-off { background: #475569; color: #e2e8f0; }
 
-    #hint { margin-top: 8px; font-size: 12px; color: #94a3b8; text-align: center; padding: 0 12px; }
+    #hint { margin-top: 4px; font-size: 11px; color: #94a3b8; text-align: center; padding: 0 12px; flex-shrink: 0; }
+
+    /* ဖုန်းအလျားလိုက် (Landscape) အတွက် HUD မပျောက်အောင် အလိုအလျောက် ချိန်ညှိခြင်း */
+    @media (max-height: 460px) {
+      body { padding: 2px 6px; gap: 2px; }
+      #hud { font-size: 12px; padding: 1px 4px; }
+      #sub-hud { padding: 1px 4px; }
+      .hud-group { flex-wrap: nowrap; gap: 6px; }
+      #hearts-display { font-size: 12px; }
+      #zone-badge, #tier-badge { font-size: 10px; padding: 2px 6px; }
+      .icon-btn { padding: 2px 7px; font-size: 12px; }
+      #hint { display: none; }
+      .game-wrap {
+        width: min(98vw, 700px, calc((100vh - 64px) * 2.1875));
+        width: min(98vw, 700px, calc((100dvh - 64px) * 2.1875));
+      }
+      .canvas-overlay { padding: 8px; gap: 5px; }
+      .home-avatar { width: 42px; height: 42px; }
+      .home-title { font-size: 17px; }
+      .home-sub, .home-stats { font-size: 11px; }
+      .home-menu { gap: 5px; }
+      .btn { padding: 6px 10px; font-size: 12px; }
+      .btn-play { padding: 7px; font-size: 14px; }
+      .go-title { font-size: 20px; }
+    }
   </style>
 </head>
 <body>
@@ -1480,6 +1514,7 @@
       requestAnimationFrame(gameLoop);
     }
     gameLoop();
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});

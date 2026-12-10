@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Neon Dash V11 - မြန်မာ့သူရဲကောင်း</title>
+  <title>Neon Dash V12 - မြန်မာ့သူရဲကောင်း & Boss Battles</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#f97316">
   <style>
@@ -35,7 +35,7 @@
       flex-shrink: 0;
     }
     #hud { font-size: 13px; font-weight: bold; }
-    .hud-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hud-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .score-val { color: #38bdf8; }
     .high-val { color: #facc15; }
     .coin-val { color: #fde047; }
@@ -51,9 +51,10 @@
       font-weight: bold;
       white-space: nowrap;
     }
-    .status-pill { font-size: 12px; font-weight: bold; display: none; white-space: nowrap; }
+    .status-pill { font-size: 11px; font-weight: bold; display: none; white-space: nowrap; }
     #shield-status { color: #4ade80; }
     #magnet-status { color: #38bdf8; }
+    #skill-status { color: #fde047; }
     .icon-btn {
       background: #1e293b;
       border: 1px solid #334155;
@@ -81,18 +82,18 @@
       display: block;
     }
 
-    /* Overlays (Home, Pause, Game Over) */
+    /* Overlays */
     .canvas-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 13, 22, 0.9);
+      background: rgba(9, 13, 22, 0.92);
       border-radius: 12px;
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 12px;
+      gap: 7px;
+      padding: 10px 14px;
       text-align: center;
     }
     .canvas-overlay.show { display: flex; }
@@ -100,13 +101,13 @@
     #pause-overlay { z-index: 15; }
     #home-screen {
       z-index: 20;
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.94), rgba(9, 13, 22, 0.96));
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(9, 13, 22, 0.97));
     }
 
-    .home-header { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
+    .home-header { display: flex; align-items: center; gap: 10px; }
     .home-avatar {
-      width: 52px;
-      height: 52px;
+      width: 50px;
+      height: 50px;
       object-fit: contain;
       background: #0f172a;
       border: 2px solid #facc15;
@@ -115,36 +116,84 @@
       box-shadow: 0 0 15px rgba(250, 204, 21, 0.3);
     }
     .home-title-box { text-align: left; }
-    .home-title { font-size: 20px; font-weight: bold; color: #facc15; letter-spacing: 0.5px; }
-    .home-sub { font-size: 12px; color: #38bdf8; margin-top: 2px; font-weight: bold; }
-    .home-stats { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+    .home-title { font-size: 19px; font-weight: bold; color: #facc15; letter-spacing: 0.5px; }
+    .home-sub { font-size: 12px; color: #38bdf8; margin-top: 1px; font-weight: bold; }
+    .home-skill { font-size: 11px; color: #4ade80; margin-top: 1px; }
+    .home-stats { font-size: 11px; color: #cbd5e1; margin-top: 1px; }
+
+    /* Difficulty Selector */
+    .diff-row {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      max-width: 450px;
+    }
+    .diff-btn {
+      flex: 1;
+      padding: 5px 6px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .diff-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
 
     .home-menu {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 7px;
+      gap: 6px;
       width: 100%;
-      max-width: 440px;
-      margin-top: 4px;
+      max-width: 450px;
     }
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
+      padding: 8px 10px;
+      font-size: 12px;
       font-weight: bold;
       cursor: pointer;
       transition: transform 0.1s, opacity 0.2s;
+      position: relative;
     }
     .btn:active:not(:disabled) { transform: scale(0.95); }
     .btn-play {
-      grid-column: span 2;
       background: linear-gradient(135deg, #22c55e, #16a34a);
       color: #052e16;
-      font-size: 15px;
-      padding: 10px;
-      box-shadow: 0 0 18px rgba(34, 197, 94, 0.4);
+      font-size: 14px;
+      padding: 9px;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.4);
     }
+    .btn-daily {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+      font-size: 13px;
+      padding: 9px;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+    }
+    .notif-dot {
+      display: none;
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #090d16;
+    }
+    .notif-dot.show { display: flex; }
+
     .btn-menu {
       background: #1e293b;
       color: #f8fafc;
@@ -173,11 +222,11 @@
     }
     .btn-restart { background: #1e293b; color: #f8fafc; border: 1px solid #38bdf8; }
 
-    /* Modals (Shop, Settings, Rank Guide) */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 15, 0.86);
+      background: rgba(5, 8, 15, 0.88);
       display: none;
       align-items: center;
       justify-content: center;
@@ -187,7 +236,7 @@
     .modal-backdrop.show { display: flex; }
     .modal-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       max-height: 90dvh;
       background: #0f172a;
       border: 2px solid #facc15;
@@ -220,21 +269,62 @@
       padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .warrior-thumb {
-      width: 44px; height: 44px; object-fit: contain;
+      width: 46px; height: 46px; object-fit: contain;
       background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 2px; flex-shrink: 0;
     }
     .item-info { flex: 1; }
     .item-name { font-size: 14px; font-weight: bold; color: #f8fafc; }
     .item-lv { font-size: 12px; color: #38bdf8; margin-left: 6px; }
-    .item-desc { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+    .item-skill { font-size: 11px; color: #4ade80; font-weight: bold; margin-top: 2px; }
+    .item-desc { font-size: 11px; color: #94a3b8; margin-top: 2px; }
     .action-btn {
       background: #facc15; color: #090d16; border: none; border-radius: 8px;
-      padding: 7px 12px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap;
+      padding: 7px 12px; font-size: 12px; font-weight: bold; cursor: pointer; white-space: nowrap;
     }
     .action-btn.maxed, .action-btn.equipped { background: #22c55e; color: #090d16; opacity: 1; }
     .action-btn.equip { background: #38bdf8; color: #090d16; }
 
-    /* Rank Guide & Settings Styles */
+    /* Daily & Login Grid */
+    .login-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .day-box {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 5px 2px;
+      text-align: center;
+      font-size: 10px;
+      color: #94a3b8;
+    }
+    .day-box.today {
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.16);
+      color: #fde047;
+      font-weight: bold;
+    }
+    .day-box.done {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+    }
+    .prog-bar {
+      width: 100%;
+      height: 6px;
+      background: #0f172a;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .prog-fill {
+      height: 100%;
+      background: #38bdf8;
+      transition: width 0.2s;
+    }
+
+    /* Rank & Settings */
     .color-swatch {
       width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
       border: 2px solid rgba(255,255,255,0.4);
@@ -250,7 +340,7 @@
     .setting-section-title { font-size: 12px; color: #94a3b8; font-weight: bold; margin-top: 4px; }
     .bgm-option {
       background: #1e293b; border: 1px solid #334155; border-radius: 10px;
-      padding: 9px 12px; display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;
       cursor: pointer; font-size: 13px; font-weight: bold; color: #f8fafc;
     }
     .bgm-option.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
@@ -262,12 +352,11 @@
 
     #hint { margin-top: 4px; font-size: 11px; color: #94a3b8; text-align: center; padding: 0 12px; flex-shrink: 0; }
 
-    /* ဖုန်းအလျားလိုက် (Landscape) အတွက် HUD မပျောက်အောင် အလိုအလျောက် ချိန်ညှိခြင်း */
     @media (max-height: 460px) {
       body { padding: 2px 6px; gap: 2px; }
       #hud { font-size: 12px; padding: 1px 4px; }
       #sub-hud { padding: 1px 4px; }
-      .hud-group { flex-wrap: nowrap; gap: 6px; }
+      .hud-group { flex-wrap: nowrap; gap: 5px; }
       #hearts-display { font-size: 12px; }
       #zone-badge, #tier-badge { font-size: 10px; padding: 2px 6px; }
       .icon-btn { padding: 2px 7px; font-size: 12px; }
@@ -276,13 +365,14 @@
         width: min(98vw, 700px, calc((100vh - 64px) * 2.1875));
         width: min(98vw, 700px, calc((100dvh - 64px) * 2.1875));
       }
-      .canvas-overlay { padding: 8px; gap: 5px; }
-      .home-avatar { width: 42px; height: 42px; }
-      .home-title { font-size: 17px; }
-      .home-sub, .home-stats { font-size: 11px; }
-      .home-menu { gap: 5px; }
-      .btn { padding: 6px 10px; font-size: 12px; }
-      .btn-play { padding: 7px; font-size: 14px; }
+      .canvas-overlay { padding: 6px 10px; gap: 4px; }
+      .home-avatar { width: 40px; height: 40px; }
+      .home-title { font-size: 16px; }
+      .home-sub, .home-skill, .home-stats { font-size: 10px; }
+      .diff-btn { padding: 4px; font-size: 10px; }
+      .home-menu { gap: 4px; }
+      .btn { padding: 5px 8px; font-size: 11px; }
+      .btn-play, .btn-daily { padding: 6px; font-size: 13px; }
       .go-title { font-size: 20px; }
     }
   </style>
@@ -296,6 +386,7 @@
       <div>🪙 <span class="coin-val" id="coin-wallet">0</span></div>
     </div>
     <div class="hud-group">
+      <span class="status-pill" id="skill-status">⚔️ READY</span>
       <span class="status-pill" id="magnet-status">🧲 0s</span>
       <span class="status-pill" id="shield-status">🛡️ x1</span>
       <button class="icon-btn" id="pause-btn" title="ခဏရပ်မယ်">⏸️</button>
@@ -315,20 +406,29 @@
   <div class="game-wrap">
     <canvas id="gameCanvas" width="700" height="320"></canvas>
 
-    <!-- 1. Home Screen (Main Menu) -->
+    <!-- 1. Home Screen -->
     <div id="home-screen" class="canvas-overlay show">
       <div class="home-header">
         <img id="home-avatar" class="home-avatar" src="runner.png" alt="Warrior" onerror="this.style.display='none'">
         <div class="home-title-box">
-          <div class="home-title">NEON DASH V11</div>
+          <div class="home-title">NEON DASH V12</div>
           <div class="home-sub" id="home-warrior-name">🏃 လုလင်ပျို</div>
+          <div class="home-skill" id="home-warrior-skill">✨ စွမ်းအား: ခြေလျင်သွက်လက်မှု</div>
           <div class="home-stats" id="home-stats-text">🏆 အမြင့်ဆုံး: 0 | 🪙 0</div>
         </div>
       </div>
+
+      <div class="diff-row">
+        <button class="diff-btn" data-diff="easy" id="diff-easy">🐢 အေးဆေး</button>
+        <button class="diff-btn active" data-diff="normal" id="diff-normal">🏃 ပုံမှန်</button>
+        <button class="diff-btn" data-diff="hard" id="diff-hard">🔥 အမြန် (1.5x)</button>
+      </div>
+
       <div class="home-menu">
         <button class="btn btn-play" id="home-play-btn">▶️ ဂိမ်းစဆော့မယ်</button>
+        <button class="btn btn-daily" id="home-daily-btn">🎁 နေ့စဉ်ဆု & မစ်ရှင်<span class="notif-dot" id="daily-notif">!</span></button>
         <button class="btn btn-menu gold" id="home-upgrade-btn">⬆️ ပစ္စည်းအဆင့်မြှင့်မယ်</button>
-        <button class="btn btn-menu cyan" id="home-skin-btn">⚔️ သူရဲကောင်းဝယ်မယ်</button>
+        <button class="btn btn-menu cyan" id="home-skin-btn">⚔️ သူရဲကောင်း & စွမ်းအား</button>
         <button class="btn btn-menu purple" id="home-rank-btn">🌈 အရောင်အဆင့်ဇယား</button>
         <button class="btn btn-menu orange" id="home-setting-btn">🎵 သီချင်း / Setting</button>
       </div>
@@ -357,7 +457,7 @@
     </div>
   </div>
 
-  <div id="hint">Space / နှိပ်ပြီး ခုန်ပါ (၂ ဆင့်ခုန်ရ) | P နှိပ်ပြီး ခဏရပ်နိုင်သည်</div>
+  <div id="hint">Space / နှိပ်ပြီး ခုန်ပါ | Boss ပေါ်လာရင် ⚔️ အလင်းဓားလုံးကို ခုန်ကောက်ပြီး ပြန်ပစ်ပါ!</div>
 
   <!-- Shop Modal -->
   <div id="shop-modal" class="modal-backdrop">
@@ -368,9 +468,20 @@
       </div>
       <div class="shop-tabs">
         <button class="tab-btn active" id="tab-upgrades">⬆️ Upgrades</button>
-        <button class="tab-btn" id="tab-shapes">⚔️ သူရဲကောင်းများ</button>
+        <button class="tab-btn" id="tab-shapes">⚔️ သူရဲကောင်း & စွမ်းအား</button>
       </div>
       <div class="modal-body" id="shop-content"></div>
+    </div>
+  </div>
+
+  <!-- Daily Missions & 7-Day Login Modal -->
+  <div id="daily-modal" class="modal-backdrop">
+    <div class="modal-card" style="border-color:#f59e0b;">
+      <div class="modal-header">
+        <div class="modal-title" style="color:#fde047;">🎁 နေ့စဉ်ဝင်ရောက်ဆု & မစ်ရှင်</div>
+        <button class="icon-btn" id="close-daily-btn">✖️ ပိတ်</button>
+      </div>
+      <div class="modal-body" id="daily-content"></div>
     </div>
   </div>
 
@@ -392,7 +503,7 @@
         <div class="shop-item">
           <div class="item-info">
             <div class="item-name">🔊 ဂိမ်းအသံများ (SFX)</div>
-            <div class="item-desc">ခုန်သံ၊ ရွှေကောက်သံ၊ ထိခိုက်သံများ</div>
+            <div class="item-desc">ခုန်သံ၊ ဓားခုတ်သံ၊ Boss ပစ်ခတ်သံများ</div>
           </div>
           <button class="toggle-btn toggle-on" id="toggle-sfx-btn">ဖွင့်ထား</button>
         </div>
@@ -411,7 +522,7 @@
       </div>
       <div class="modal-body">
         <div class="item-desc" style="color:#cbd5e1;line-height:1.5;">
-          အမှတ်များလာလေ သူရဲကောင်းရဲ့ အလင်းရောင်နဲ့ ဂိမ်းဘောင်အရောင်တွေ အဆင့်မြင့်ပြောင်းလဲသွားမယ်။ (အမှတ် <b>1,000</b> တိုင်း မြန်မာ့ဒေသသစ် ၁ ခုစီ ပြောင်းမယ်)
+          အမှတ်များလာလေ သူရဲကောင်းရဲ့ အလင်းရောင်နဲ့ ဂိမ်းဘောင်အရောင် ပြောင်းလဲသွားမယ်။ အမှတ် <b>1,000</b> တိုင်း ဒေသ Boss တစ်ကောင်စီ ထွက်လာမယ်။
         </div>
         <div id="rank-list" style="display:flex;flex-direction:column;gap:7px;"></div>
       </div>
@@ -427,6 +538,7 @@
     const shopCoinsEl = document.getElementById("shop-coins");
     const shieldStatusEl = document.getElementById("shield-status");
     const magnetStatusEl = document.getElementById("magnet-status");
+    const skillStatusEl = document.getElementById("skill-status");
     const heartsDisplayEl = document.getElementById("hearts-display");
     const zoneBadgeEl = document.getElementById("zone-badge");
     const tierBadgeEl = document.getElementById("tier-badge");
@@ -434,7 +546,9 @@
     const homeScreen = document.getElementById("home-screen");
     const homeAvatar = document.getElementById("home-avatar");
     const homeWarriorName = document.getElementById("home-warrior-name");
+    const homeWarriorSkill = document.getElementById("home-warrior-skill");
     const homeStatsText = document.getElementById("home-stats-text");
+    const dailyNotif = document.getElementById("daily-notif");
     const pauseOverlay = document.getElementById("pause-overlay");
     const gameOverOverlay = document.getElementById("gameover-overlay");
     const finalScoreText = document.getElementById("final-score-text");
@@ -444,6 +558,8 @@
     const shopContent = document.getElementById("shop-content");
     const tabUpgrades = document.getElementById("tab-upgrades");
     const tabShapes = document.getElementById("tab-shapes");
+    const dailyModal = document.getElementById("daily-modal");
+    const dailyContent = document.getElementById("daily-content");
     const settingsModal = document.getElementById("settings-modal");
     const bgmListEl = document.getElementById("bgm-list");
     const toggleBgmBtn = document.getElementById("toggle-bgm-btn");
@@ -457,9 +573,13 @@
     const reviveBtn = document.getElementById("revive-btn");
     const restartBtn = document.getElementById("restart-btn");
 
-    // --- 1. Core Configs ---
+    // --- 1. Core Configs & Speed Balance (Fixed 60 FPS) ---
     const REVIVE_COSTS = [500, 1500, 3000];
-    const MAX_SPEED = 13.5;
+    const DIFF_CFG = {
+      easy:   { label: "🐢 အေးဆေး",      baseSpeed: 4.5, maxSpeed: 8.5,  stepInc: 0.22, scoreMult: 1.0 },
+      normal: { label: "🏃 ပုံမှန်",      baseSpeed: 5.2, maxSpeed: 10.5, stepInc: 0.30, scoreMult: 1.0 },
+      hard:   { label: "🔥 အမြန် (1.5x)", baseSpeed: 6.3, maxSpeed: 12.8, stepInc: 0.40, scoreMult: 1.5 }
+    };
 
     const UPGRADE_CFG = {
       magnet: {
@@ -494,14 +614,43 @@
       }
     };
 
+    // 7 Myanmar Warriors with Unique Active/Passive Skills
     const WARRIORS = [
-      { id: "cube",     img: "runner.png",   name: "🏃 လုလင်ပျို",                  cost: 0,      desc: "ခေါင်းပေါင်းစလွင့်လွင့်နဲ့ အခြေခံ မြန်မာပြေးသမား" },
-      { id: "triangle", img: "blade.png",    name: "⚔️ ဓားသမား",                    cost: 1000,   desc: "မြန်မာ့ရိုးရာ ငှက်ကြီးတောင်ဓား ကိုင်ဆောင်စစ်သည်" },
-      { id: "diamond",  img: "knight.png",   name: "🛡️ လှံနှင့်ဒိုင်းစစ်သည်",       cost: 3500,   desc: "သံချပ်ကာ၊ လှံရှည်နဲ့ ကာဒိုင်းအဝိုင်း တွဲကိုင်သူရဲကောင်း" },
-      { id: "ninja",    img: "assassin.png", name: "🏹 ညဉ့်သူရဲ မြားသမား",          cost: 12000,  desc: "မျက်နှာဖုံးစည်း၊ လေးမြားကျည်တောက်နဲ့ လျှို့ဝှက်သူရဲ" },
-      { id: "star",     img: "paladin.png",  name: "⭐ စစ်သူကြီး",                   cost: 30000,  desc: "ရွှေရောင်မြန်မာ့စစ်ဝတ်တန်ဆာနဲ့ အလင်းဓားကြီးရှင်" },
-      { id: "crown",    img: "king.png",     name: "👑 ဧကရာဇ်မင်းမြတ်",             cost: 65000,  desc: "ရွှေမကိုဋ်သရဖူ၊ တော်ဝင်ဝတ်ရုံနဲ့ ရာဇလှံရှင်" },
-      { id: "godcore",  img: "god.png",      name: "✨ သိကြားမင်း / နတ်စစ်သူကြီး",  cost: 120000, desc: "ရွှေအလင်းစက်ဝိုင်း၊ နတ်တောင်ပံနဲ့ ဝရဇိန်လက်နက်ရှင်" }
+      {
+        id: "cube", img: "runner.png", name: "🏃 လုလင်ပျို", cost: 0,
+        skillTitle: "⚡ ခြေလျင်သွက်လက်မှု",
+        desc: "အရှိန်ထိန်းရလွယ်ကူပြီး တည်ငြိမ်တဲ့ အခြေခံ မြန်မာပြေးသမား"
+      },
+      {
+        id: "triangle", img: "blade.png", name: "⚔️ ဓားသမား", cost: 1000,
+        skillTitle: "⚔️ ငှက်ကြီးတောင်ဓားခုတ်ချက် (8s)",
+        desc: "၈ စက္ကန့်တစ်ခါ ထောင်ချောက်နဲ့ထိရင် ဓားနဲ့ခုတ်ဖြတ်ပြီး +10 🪙 ရမယ်"
+      },
+      {
+        id: "diamond", img: "knight.png", name: "🛡️ လှံနှင့်ဒိုင်းစစ်သည်", cost: 3500,
+        skillTitle: "🛡️ မဟာကာဒိုင်း (+1 စတင်ဒိုင်း)",
+        desc: "ဂိမ်းစတာနဲ့ ဒိုင်းကာ ၁ ထပ် အပိုပါလာမယ် (၃ ထပ်ထိ ကိုင်နိုင်)"
+      },
+      {
+        id: "ninja", img: "assassin.png", name: "🏹 ညဉ့်သူရဲ မြားသမား", cost: 12000,
+        skillTitle: "🦅 လေဟုန်သုံးဆင့်ခုန် (Triple Jump)",
+        desc: "လေထဲမှာ ၃ ဆင့်အထိ ဆက်တိုက်ခုန်ပြီး Boss တိုက်ခိုက်မှုတွေကို ရှောင်နိုင်မယ်"
+      },
+      {
+        id: "star", img: "paladin.png", name: "⭐ စစ်သူကြီး", cost: 30000,
+        skillTitle: "🧲 ရွှေဆွဲအားစက်ကွင်း (Passive)",
+        desc: "သံလိုက်မကောက်ရသေးရင်တောင် အနီးအနားက ရွှေတွေကို အမြဲဆွဲယူပေးမယ်"
+      },
+      {
+        id: "crown", img: "king.png", name: "👑 ဧကရာဇ်မင်းမြတ်", cost: 65000,
+        skillTitle: "👑 ရာဇဘဏ္ဍာ (2x ရွှေ + Boss အားပြင်း)",
+        desc: "ကောက်ရသမျှ ရွှေ ၂ ဆပွားပေးမယ် + Boss ကို တိုက်ခိုက်အား ပိုပြင်းမယ်"
+      },
+      {
+        id: "godcore", img: "god.png", name: "✨ သိကြားမင်း / နတ်စစ်သူကြီး", cost: 120000,
+        skillTitle: "⚡ ဝရဇိန်မိုးကြိုး (14s) + ၁ ကြိမ် အလိုအလျောက်ပြန်ရှင်",
+        desc: "၁၄ စက္ကန့်တစ်ခါ မိုးကြိုးပစ် ထောင်ချောက်ရှင်း + သွေးကုန်ရင် ၁ ကြိမ် အခမဲ့ပြန်ရှင်မယ်"
+      }
     ];
 
     const warriorSprites = {};
@@ -520,11 +669,11 @@
     ];
 
     const ZONES = [
-      { name: "🏛️ ပုဂံနေဝင်ချိန်",      color: "#f97316" },
-      { name: "🏯 မန္တလေးနန်းမြို့ရိုး", color: "#ef4444" },
-      { name: "🎋 ဝါးတောနက်",           color: "#22c55e" },
-      { name: "🌋 ပုပ္ပားတောင်",          color: "#f59e0b" },
-      { name: "✨ နတ်ပြည်တာဝတိံသာ",    color: "#fde047" }
+      { name: "🏛️ ပုဂံနေဝင်ချိန်",      color: "#f97316", bossName: "👹 ပုဂံစောင့် ဘီလူးမင်း",    bossColor: "#f97316", bossType: "ogre" },
+      { name: "🏯 မန္တလေးနန်းမြို့ရိုး", color: "#ef4444", bossName: "🐉 နန်းမြို့စောင့် မီးနဂါး",   bossColor: "#ef4444", bossType: "dragon" },
+      { name: "🎋 ဝါးတောနက်",           color: "#22c55e", bossName: "👺 ဝါးတောသခင် မှော်ဘီလူး",    bossColor: "#22c55e", bossType: "forest" },
+      { name: "🌋 ပုပ္ပားတောင်",          color: "#f59e0b", bossName: "🔥 ပုပ္ပားတောင်စောင့် မီးနတ်ဆိုး", bossColor: "#f59e0b", bossType: "spirit" },
+      { name: "✨ နတ်ပြည်တာဝတိံသာ",    color: "#fde047", bossName: "⚡ စစ်သူကြီး အသုရာမင်း",      bossColor: "#fde047", bossType: "asura" }
     ];
 
     const BGM_OPTIONS = [
@@ -544,7 +693,9 @@
       { bass: [196.0, 261.6, 220.0, 293.7, 261.6, 329.6, 293.7, 261.6], lead: [784.0, 880.0, 1046.5, 880.0, 784.0, 659.3, 784.0, 1046.5, 1174.7, 1046.5, 880.0, 784.0, 659.3, 784.0, 880.0, 1046.5], lType: "sine", siEvery: 4, waEvery: 4 }
     ];
 
-    // --- 2. Safe localStorage & Settings ---
+    const LOGIN_REWARDS = [200, 400, 600, 900, 1200, 1800, 3000];
+
+    // --- 2. Safe localStorage, Settings & Offline Daily System ---
     function getNum(key) { try { return Number(localStorage.getItem(key)) || 0; } catch (e) { return 0; } }
     function setVal(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
     function loadUpgrades() {
@@ -557,15 +708,75 @@
     }
     function loadSettings() {
       try { const raw = localStorage.getItem("neonDashSettings"); if (raw) return JSON.parse(raw); } catch (e) {}
-      return { bgmEnabled: true, sfxEnabled: true, bgmMode: "auto" };
+      return { bgmEnabled: true, sfxEnabled: true, bgmMode: "auto", difficulty: "normal" };
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function createFreshMissions() {
+      return [
+        { id: "coins", label: "ရွှေ ၁၅၀ ကောက်ပါ", target: 150, progress: 0, reward: 400, claimed: false },
+        { id: "score", label: "တစ်ပွဲတည်း အမှတ် 1,200 ရောက်အောင်ပြေးပါ", target: 1200, progress: 0, reward: 600, claimed: false },
+        { id: "boss",  label: "ဒေသ Boss ၁ ကောင် အနိုင်ယူပါ", target: 1, progress: 0, reward: 1000, claimed: false }
+      ];
+    }
+
+    function loadDaily() {
+      const today = getTodayStr();
+      let data = null;
+      try { const raw = localStorage.getItem("neonDashDailyV12"); if (raw) data = JSON.parse(raw); } catch (e) {}
+      if (!data) {
+        data = { date: today, loginStreak: 1, loginClaimed: false, missions: createFreshMissions(), bonusClaimed: false };
+        setVal("neonDashDailyV12", JSON.stringify(data));
+        return data;
+      }
+      if (data.date !== today) {
+        const nextStreak = data.loginClaimed ? ((data.loginStreak % 7) + 1) : data.loginStreak;
+        data = { date: today, loginStreak: nextStreak, loginClaimed: false, missions: createFreshMissions(), bonusClaimed: false };
+        setVal("neonDashDailyV12", JSON.stringify(data));
+      }
+      return data;
     }
 
     let settings = loadSettings();
+    if (!settings.difficulty) settings.difficulty = "normal";
+    let dailyData = loadDaily();
+
+    function saveDaily() {
+      setVal("neonDashDailyV12", JSON.stringify(dailyData));
+      updateDailyNotif();
+    }
+
+    function updateDailyNotif() {
+      const hasClaimable = !dailyData.loginClaimed ||
+        dailyData.missions.some(m => m.progress >= m.target && !m.claimed) ||
+        (dailyData.missions.every(m => m.claimed) && !dailyData.bonusClaimed);
+      dailyNotif.classList.toggle("show", hasClaimable);
+    }
+
+    function addMissionProgress(id, amount, isMaxType = false) {
+      let changed = false;
+      dailyData.missions.forEach(m => {
+        if (m.id === id && !m.claimed) {
+          const nextVal = isMaxType ? Math.max(m.progress, amount) : Math.min(m.target, m.progress + amount);
+          if (nextVal !== m.progress) { m.progress = nextVal; changed = true; }
+        }
+      });
+      if (changed) saveDaily();
+    }
+
     let audioCtx = null, bgmStep = 0, bgmTimer = 0;
 
     function saveSettings() {
       setVal("neonDashSettings", JSON.stringify(settings));
       muteBtn.innerText = (!settings.bgmEnabled && !settings.sfxEnabled) ? "🔇" : "🔊";
+      ["easy", "normal", "hard"].forEach(k => {
+        const el = document.getElementById("diff-" + k);
+        if (el) el.classList.toggle("active", settings.difficulty === k);
+      });
     }
 
     function initAudio() {
@@ -585,32 +796,32 @@
         if (bgmStep % 4 === 0) {
           const kOsc = audioCtx.createOscillator(), kGain = audioCtx.createGain();
           kOsc.type = "sine"; kOsc.frequency.setValueAtTime(155, now); kOsc.frequency.exponentialRampToValueAtTime(52, now + 0.11);
-          kGain.gain.setValueAtTime(0.16, now); kGain.gain.exponentialRampToValueAtTime(0.004, now + 0.12);
+          kGain.gain.setValueAtTime(0.15, now); kGain.gain.exponentialRampToValueAtTime(0.004, now + 0.12);
           kOsc.connect(kGain); kGain.connect(audioCtx.destination); kOsc.start(now); kOsc.stop(now + 0.12);
         }
         if (bgmStep % tr.siEvery === 0) {
           const sOsc = audioCtx.createOscillator(), sGain = audioCtx.createGain();
           sOsc.type = "sine"; sOsc.frequency.setValueAtTime(2400, now);
-          sGain.gain.setValueAtTime(0.035, now); sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          sGain.gain.setValueAtTime(0.032, now); sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
           sOsc.connect(sGain); sGain.connect(audioCtx.destination); sOsc.start(now); sOsc.stop(now + 0.08);
         }
         if (bgmStep % tr.waEvery === 1) {
           const wOsc = audioCtx.createOscillator(), wGain = audioCtx.createGain();
           wOsc.type = "square"; wOsc.frequency.setValueAtTime(820, now); wOsc.frequency.exponentialRampToValueAtTime(320, now + 0.03);
-          wGain.gain.setValueAtTime(0.03, now); wGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          wGain.gain.setValueAtTime(0.028, now); wGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
           wOsc.connect(wGain); wGain.connect(audioCtx.destination); wOsc.start(now); wOsc.stop(now + 0.035);
         }
         const bassFreq = tr.bass[bgmStep % tr.bass.length];
         const bOsc = audioCtx.createOscillator(), bGain = audioCtx.createGain();
         bOsc.type = "triangle"; bOsc.frequency.setValueAtTime(bassFreq, now);
-        bGain.gain.setValueAtTime(0.075, now); bGain.gain.exponentialRampToValueAtTime(0.004, now + 0.14);
+        bGain.gain.setValueAtTime(0.07, now); bGain.gain.exponentialRampToValueAtTime(0.004, now + 0.14);
         bOsc.connect(bGain); bGain.connect(audioCtx.destination); bOsc.start(now); bOsc.stop(now + 0.14);
 
         const leadFreq = tr.lead[bgmStep % tr.lead.length];
         if (leadFreq > 0) {
           const lOsc = audioCtx.createOscillator(), lGain = audioCtx.createGain();
           lOsc.type = tr.lType; lOsc.frequency.setValueAtTime(leadFreq, now);
-          lGain.gain.setValueAtTime(0.065, now); lGain.gain.exponentialRampToValueAtTime(0.003, now + 0.11);
+          lGain.gain.setValueAtTime(0.06, now); lGain.gain.exponentialRampToValueAtTime(0.003, now + 0.11);
           lOsc.connect(lGain); lGain.connect(audioCtx.destination); lOsc.start(now); lOsc.stop(now + 0.11);
         }
         bgmStep++;
@@ -627,10 +838,10 @@
           osc.type = "sine"; osc.frequency.setValueAtTime(300, now); osc.frequency.exponentialRampToValueAtTime(650, now + 0.12);
           gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
           osc.start(now); osc.stop(now + 0.12);
-        } else if (type === "boost") {
-          osc.type = "triangle"; osc.frequency.setValueAtTime(260, now); osc.frequency.exponentialRampToValueAtTime(1050, now + 0.22);
-          gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
-          osc.start(now); osc.stop(now + 0.24);
+        } else if (type === "boost" || type === "slash") {
+          osc.type = "triangle"; osc.frequency.setValueAtTime(280, now); osc.frequency.exponentialRampToValueAtTime(1150, now + 0.2);
+          gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+          osc.start(now); osc.stop(now + 0.22);
         } else if (type === "coin") {
           osc.type = "triangle"; osc.frequency.setValueAtTime(880, now); osc.frequency.setValueAtTime(1320, now + 0.06);
           gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
@@ -643,10 +854,10 @@
           osc.type = "sine"; osc.frequency.setValueAtTime(420, now); osc.frequency.exponentialRampToValueAtTime(920, now + 0.25);
           gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
           osc.start(now); osc.stop(now + 0.25);
-        } else if (type === "evolve" || type === "revive") {
-          osc.type = "triangle"; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(660, now + 0.09); osc.frequency.setValueAtTime(880, now + 0.18); osc.frequency.setValueAtTime(1100, now + 0.27);
-          gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
-          osc.start(now); osc.stop(now + 0.45);
+        } else if (type === "evolve" || type === "revive" || type === "bossWin") {
+          osc.type = "triangle"; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(660, now + 0.09); osc.frequency.setValueAtTime(880, now + 0.18); osc.frequency.setValueAtTime(1180, now + 0.28);
+          gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.48);
+          osc.start(now); osc.stop(now + 0.48);
         } else if (type === "hurt" || type === "break") {
           osc.type = "sawtooth"; osc.frequency.setValueAtTime(280, now); osc.frequency.exponentialRampToValueAtTime(90, now + 0.22);
           gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
@@ -659,20 +870,31 @@
       } catch (e) {}
     }
 
-    // --- 3. Game State ---
+    // --- 3. Game State & Boss / Skill State ---
     const GROUND_Y = 265, START_LIVES = 3, MAX_LIVES = 6;
     let gameRunning = false, gameOver = false, isPaused = false, activeShopTab = "upgrades";
-    let score = 0, highScore = getNum("neonDashHigh"), totalCoins = getNum("neonDashCoins");
+    let score = 0, scoreCarry = 0, highScore = getNum("neonDashHigh"), totalCoins = getNum("neonDashCoins");
     let upgrades = loadUpgrades(), shapeData = loadShapes();
     highScoreEl.innerText = highScore.toLocaleString();
     coinWalletEl.innerText = totalCoins.toLocaleString();
 
     let lives = START_LIVES, revivesUsed = 0;
     let currentTierIndex = 0, currentZone = 0, isRainbowMode = false;
-    let speed = 6.2, frame = 0, gridOffset = 0, shakeTimer = 0;
+    let speed = 5.2, frame = 0, gridOffset = 0, shakeTimer = 0;
+
+    // Warrior Skill States
+    let bladeCooldown = 0;       // for 'triangle' (Blade Striker)
+    let vajraCooldown = 0;       // for 'godcore' (Neon God lightning)
+    let godReviveReady = false;  // for 'godcore' (1 free auto-revive)
+    let lightningFlash = 0;
+
+    // Boss Battle States
+    let boss = null;
+    let nextBossScore = 1000;
+    let bossShots = [], attackOrbs = [], playerShots = [];
 
     function isModalOpen() {
-      return shopModal.classList.contains("show") || settingsModal.classList.contains("show") || rankModal.classList.contains("show");
+      return shopModal.classList.contains("show") || settingsModal.classList.contains("show") || rankModal.classList.contains("show") || dailyModal.classList.contains("show");
     }
 
     // Background Props
@@ -697,13 +919,20 @@
 
     function getRainbowColor(offset = 0) { return `hsl(${(Date.now() / 12 + offset) % 360}, 95%, 60%)`; }
     function getActiveColor(offset = 0) { return isRainbowMode ? getRainbowColor(offset) : player.color; }
+    function getMaxJumps() { return shapeData.equipped === "ninja" ? 3 : 2; }
+    function getMaxShields() {
+      const baseMax = upgrades.shield >= 4 ? 2 : 1;
+      return shapeData.equipped === "diamond" ? baseMax + 1 : baseMax;
+    }
 
     function updateHomeUI() {
       const w = WARRIORS.find(x => x.id === shapeData.equipped) || WARRIORS[0];
       homeAvatar.src = w.img;
       homeAvatar.style.display = "block";
       homeWarriorName.innerText = w.name;
+      homeWarriorSkill.innerText = w.skillTitle;
       homeStatsText.innerText = `🏆 အမြင့်ဆုံး: ${highScore.toLocaleString()}  |  🪙 ${totalCoins.toLocaleString()}`;
+      updateDailyNotif();
     }
 
     function showHomeScreen() {
@@ -725,10 +954,33 @@
         shieldStatusEl.style.display = "inline";
         shieldStatusEl.innerText = player.shieldCount > 1 ? `🛡️ x${player.shieldCount}` : "🛡️ SHIELD";
       } else shieldStatusEl.style.display = "none";
+
       if (player.magnetTimer > 0) {
         magnetStatusEl.style.display = "inline";
         magnetStatusEl.innerText = `🧲 ${Math.ceil(player.magnetTimer / 60)}s`;
       } else magnetStatusEl.style.display = "none";
+
+      // Warrior Skill Status Pill
+      const eq = shapeData.equipped;
+      if (eq === "triangle") {
+        skillStatusEl.style.display = "inline";
+        skillStatusEl.innerText = bladeCooldown === 0 ? "⚔️ READY" : `⚔️ ${Math.ceil(bladeCooldown / 60)}s`;
+      } else if (eq === "ninja") {
+        skillStatusEl.style.display = "inline";
+        skillStatusEl.innerText = `🦅 x${player.jumpsLeft}`;
+      } else if (eq === "star") {
+        skillStatusEl.style.display = "inline";
+        skillStatusEl.innerText = "🧲 AURA";
+      } else if (eq === "crown") {
+        skillStatusEl.style.display = "inline";
+        skillStatusEl.innerText = "👑 2x🪙";
+      } else if (eq === "godcore") {
+        skillStatusEl.style.display = "inline";
+        const boltTxt = vajraCooldown === 0 ? "⚡" : `⚡${Math.ceil(vajraCooldown / 60)}s`;
+        skillStatusEl.innerText = godReviveReady ? `${boltTxt} ✨1UP` : boltTxt;
+      } else {
+        skillStatusEl.style.display = "none";
+      }
     }
 
     function updateCoinsUI() {
@@ -752,7 +1004,7 @@
       zoneBadgeEl.style.color = z.color;
     }
 
-    // --- 4. Modals (Shop, Settings/BGM, Rank Guide) ---
+    // --- 4. Modals (Shop, Daily/Login, Settings, Rank Guide) ---
     function openShop(tab = "upgrades") {
       initAudio();
       activeShopTab = tab;
@@ -802,6 +1054,7 @@
             <img src="${w.img}" alt="${w.name}" class="warrior-thumb" onerror="this.style.display='none'">
             <div class="item-info">
               <div class="item-name">${w.name}</div>
+              <div class="item-skill">${w.skillTitle}</div>
               <div class="item-desc">${w.desc}</div>
             </div>`;
           const btn = document.createElement("button");
@@ -823,6 +1076,125 @@
           row.appendChild(btn); shopContent.appendChild(row);
         });
       }
+    }
+
+    function renderDailyModal() {
+      dailyContent.innerHTML = "";
+
+      // 1. 7-Day Login Streak Section
+      const loginBox = document.createElement("div");
+      loginBox.className = "shop-item";
+      loginBox.style.flexDirection = "column";
+      loginBox.style.alignItems = "stretch";
+
+      const todayReward = LOGIN_REWARDS[(dailyData.loginStreak - 1) % 7];
+      let daysHtml = `<div class="login-grid">`;
+      for (let d = 1; d <= 7; d++) {
+        const isDone = d < dailyData.loginStreak || (d === dailyData.loginStreak && dailyData.loginClaimed);
+        const isToday = d === dailyData.loginStreak && !dailyData.loginClaimed;
+        const cls = isDone ? "day-box done" : (isToday ? "day-box today" : "day-box");
+        daysHtml += `<div class="${cls}">Day ${d}<br><b>${LOGIN_REWARDS[d-1]}</b></div>`;
+      }
+      daysHtml += `</div>`;
+
+      loginBox.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div>
+            <div class="item-name">📅 နေ့စဉ်ဝင်ရောက်ဆု (Day ${dailyData.loginStreak}/7)</div>
+            <div class="item-desc">ဒီနေ့အတွက် လက်ဆောင်: <b>+${todayReward.toLocaleString()} 🪙</b></div>
+          </div>
+          <button class="action-btn ${dailyData.loginClaimed ? "maxed" : ""}" id="claim-login-btn" ${dailyData.loginClaimed ? "disabled" : ""}>
+            ${dailyData.loginClaimed ? "✓ ယူပြီး" : `🎁 ယူမယ် (+${todayReward})`}
+          </button>
+        </div>
+        ${daysHtml}
+      `;
+      dailyContent.appendChild(loginBox);
+
+      const claimLoginBtn = loginBox.querySelector("#claim-login-btn");
+      if (claimLoginBtn && !dailyData.loginClaimed) {
+        claimLoginBtn.onclick = () => {
+          initAudio();
+          dailyData.loginClaimed = true;
+          totalCoins += todayReward;
+          updateCoinsUI();
+          saveDaily();
+          playSound("evolve");
+          renderDailyModal();
+        };
+      }
+
+      // 2. Daily Missions Section
+      const secTitle = document.createElement("div");
+      secTitle.className = "setting-section-title";
+      secTitle.innerText = "📜 နေ့စဉ်မစ်ရှင် ၃ ခု (နေ့တိုင်း အသစ်ပြောင်းမည်)";
+      dailyContent.appendChild(secTitle);
+
+      dailyData.missions.forEach((m, idx) => {
+        const pct = Math.min(100, Math.floor((m.progress / m.target) * 100));
+        const canClaim = m.progress >= m.target && !m.claimed;
+        const row = document.createElement("div");
+        row.className = "shop-item";
+        row.innerHTML = `
+          <div class="item-info">
+            <div class="item-name">${m.label}</div>
+            <div class="item-desc">ပြီးစီးမှု: <b>${Math.min(m.progress, m.target).toLocaleString()} / ${m.target.toLocaleString()}</b> • ဆု: +${m.reward} 🪙</div>
+            <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${m.claimed ? "#22c55e" : "#38bdf8"};"></div></div>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "action-btn" + (m.claimed ? " maxed" : "");
+        if (m.claimed) { btn.innerText = "✓ ယူပြီး"; btn.disabled = true; }
+        else if (canClaim) {
+          btn.innerText = `🎁 +${m.reward} 🪙`;
+          btn.onclick = () => {
+            initAudio();
+            m.claimed = true;
+            totalCoins += m.reward;
+            updateCoinsUI();
+            saveDaily();
+            playSound("buy");
+            renderDailyModal();
+          };
+        } else {
+          btn.innerText = `${pct}%`;
+          btn.disabled = true;
+        }
+        row.appendChild(btn);
+        dailyContent.appendChild(row);
+      });
+
+      // 3. All-Clear Bonus
+      const allDone = dailyData.missions.every(m => m.claimed);
+      const bonusRow = document.createElement("div");
+      bonusRow.className = "shop-item";
+      bonusRow.style.borderColor = "#facc15";
+      bonusRow.innerHTML = `
+        <div class="item-info">
+          <div class="item-name" style="color:#fde047;">🏆 မစ်ရှင် ၃ ခုလုံးပြီးဆုံးဆု (All-Clear Bonus)</div>
+          <div class="item-desc">အပိုဆု ရွှေ <b>+1,000 🪙</b></div>
+        </div>
+      `;
+      const bBtn = document.createElement("button");
+      bBtn.className = "action-btn" + (dailyData.bonusClaimed ? " maxed" : "");
+      if (dailyData.bonusClaimed) { bBtn.innerText = "✓ ယူပြီး"; bBtn.disabled = true; }
+      else if (allDone) {
+        bBtn.innerText = "🎁 +1,000 🪙";
+        bBtn.onclick = () => {
+          initAudio();
+          dailyData.bonusClaimed = true;
+          totalCoins += 1000;
+          updateCoinsUI();
+          saveDaily();
+          playSound("evolve");
+          renderDailyModal();
+        };
+      } else {
+        bBtn.innerText = "🔒 3/3 လို";
+        bBtn.disabled = true;
+      }
+      bonusRow.appendChild(bBtn);
+      dailyContent.appendChild(bonusRow);
     }
 
     function renderSettings() {
@@ -868,8 +1240,19 @@
       });
     }
 
+    // Difficulty Button Bindings
+    ["easy", "normal", "hard"].forEach(k => {
+      document.getElementById("diff-" + k).onclick = () => {
+        initAudio();
+        settings.difficulty = k;
+        saveSettings();
+        playSound("coin");
+      };
+    });
+
     // Button Bindings
     document.getElementById("home-play-btn").onclick = () => { initAudio(); resetGame(); };
+    document.getElementById("home-daily-btn").onclick = () => { initAudio(); renderDailyModal(); dailyModal.classList.add("show"); };
     document.getElementById("home-upgrade-btn").onclick = () => openShop("upgrades");
     document.getElementById("home-skin-btn").onclick = () => openShop("shapes");
     document.getElementById("home-rank-btn").onclick = () => { initAudio(); renderRankGuide(); rankModal.classList.add("show"); };
@@ -879,6 +1262,7 @@
     tabShapes.onclick = () => { activeShopTab = "shapes"; renderShop(); };
     shopBtn.onclick = (e) => { e.stopPropagation(); openShop("upgrades"); };
     document.getElementById("close-shop-btn").onclick = () => shopModal.classList.remove("show");
+    document.getElementById("close-daily-btn").onclick = () => dailyModal.classList.remove("show");
     document.getElementById("close-settings-btn").onclick = () => settingsModal.classList.remove("show");
     document.getElementById("close-rank-btn").onclick = () => rankModal.classList.remove("show");
 
@@ -926,14 +1310,92 @@
       tierBadgeEl.innerText = nextTier ? `${tier.name} (Next: ${nextTier.threshold.toLocaleString()})` : `${tier.name} (MAX!)`;
     }
 
-    function spawnFloatingText(x, y, text, color) { floatingTexts.push({ x, y, text, color, life: 50 }); }
+    function spawnFloatingText(x, y, text, color) { floatingTexts.push({ x, y, text, color, life: 52 }); }
     function spawnParticles(x, y, color, count = 8) {
       for (let i = 0; i < count; i++) {
-        particles.push({ x, y, vx: (Math.random() - 0.5) * 7, vy: (Math.random() - 0.5) * 7, life: 24, color: color === "RAINBOW" ? getRainbowColor(i * 40) : color });
+        particles.push({ x, y, vx: (Math.random() - 0.5) * 7.5, vy: (Math.random() - 0.5) * 7.5, life: 24, color: color === "RAINBOW" ? getRainbowColor(i * 40) : color });
       }
     }
 
-    // --- 5. Revive & Reset ---
+    // --- 5. Boss Battle Engine ---
+    function spawnBoss() {
+      const zIdx = currentZone % ZONES.length;
+      const z = ZONES[zIdx];
+      const level = Math.max(1, Math.floor(nextBossScore / 1000));
+      const maxHp = 45 + level * 20;
+      boss = {
+        zoneIdx: zIdx,
+        level,
+        name: z.bossName,
+        color: z.bossColor,
+        type: z.bossType,
+        hp: maxHp,
+        maxHp,
+        x: canvas.width + 60,
+        targetX: canvas.width - 92,
+        y: GROUND_Y - 96,
+        baseY: GROUND_Y - 96,
+        phase: 0,
+        attackTimer: 70,
+        orbTimer: 40,
+        hitFlash: 0
+      };
+      obstacles = [];
+      playSound("evolve");
+      spawnFloatingText(canvas.width / 2, 65, `⚠️ BOSS ပေါ်လာပြီ: ${z.bossName}!`, z.bossColor);
+    }
+
+    function defeatBoss() {
+      if (!boss) return;
+      const rewardGold = Math.min(2500, 400 + boss.level * 150);
+      totalCoins += rewardGold;
+      updateCoinsUI();
+      addMissionProgress("coins", rewardGold, false);
+      addMissionProgress("boss", 1, false);
+
+      if (lives < MAX_LIVES) { lives++; updateHeartsUI(); }
+      playSound("bossWin");
+      shakeTimer = 18;
+      spawnParticles(boss.x + 35, boss.y + 45, boss.color, 36);
+      spawnParticles(boss.x + 35, boss.y + 45, "#fde047", 24);
+      spawnFloatingText(canvas.width / 2, 85, `🎉 BOSS အောင်နိုင်ပြီ! +${rewardGold.toLocaleString()} 🪙 & +1 ❤️`, "#fde047");
+
+      boss = null;
+      bossShots = [];
+      attackOrbs = [];
+      playerShots = [];
+      nextBossScore += 1000;
+    }
+
+    // --- 6. Damage, Revive & Reset ---
+    function damagePlayer(px, py) {
+      lives--;
+      updateHeartsUI();
+      shakeTimer = 14;
+      if (lives <= 0) {
+        // Neon God Free Auto-Revive Skill
+        if (shapeData.equipped === "godcore" && godReviveReady) {
+          godReviveReady = false;
+          lives = 2;
+          updateHeartsUI();
+          updateStatusPills();
+          player.invincibleTimer = 150;
+          obstacles = [];
+          bossShots = [];
+          playSound("revive");
+          spawnFloatingText(px, player.y - 16, "✨ ဝရဇိန်နတ်စွမ်းအား ပြန်ရှင်!", "#fde047");
+          spawnParticles(px, py, "#fde047", 28);
+          return;
+        }
+        triggerGameOver();
+      } else {
+        player.invincibleTimer = 95;
+        playSound("hurt");
+        spawnFloatingText(px, player.y - 10, "-1 ❤️", "#f43f5e");
+        spawnParticles(px, py, "#f43f5e", 16);
+      }
+    }
+
     function triggerGameOver() {
       gameOver = true; playSound("gameover");
       spawnParticles(player.x + 18, player.y + 20, "#f43f5e", 28);
@@ -957,9 +1419,9 @@
       if (totalCoins < cost) return;
       initAudio(); totalCoins -= cost; revivesUsed++; updateCoinsUI();
       lives = 1; updateHeartsUI();
-      player.y = GROUND_Y - player.h; player.dy = 0; player.jumpsLeft = 2;
+      player.y = GROUND_Y - player.h; player.dy = 0; player.jumpsLeft = getMaxJumps();
       player.flipAngle = 0; player.isFlipping = false; player.landSquash = 0;
-      player.invincibleTimer = 120; obstacles = [];
+      player.invincibleTimer = 130; obstacles = []; bossShots = [];
       gameOver = false; gameOverOverlay.classList.remove("show");
       playSound("revive");
       spawnFloatingText(player.x + 18, player.y - 16, `⚡ REVIVED (${revivesUsed}/3)!`, "#facc15");
@@ -973,17 +1435,34 @@
       shopModal.classList.remove("show");
       settingsModal.classList.remove("show");
       rankModal.classList.remove("show");
+      dailyModal.classList.remove("show");
       isPaused = false;
-      player.y = GROUND_Y - player.h; player.dy = 0; player.jumpsLeft = 2;
+
+      const dCfg = DIFF_CFG[settings.difficulty] || DIFF_CFG.normal;
+      player.y = GROUND_Y - player.h; player.dy = 0; player.jumpsLeft = getMaxJumps();
       player.flipAngle = 0; player.isFlipping = false; player.onSurface = true; player.landSquash = 0;
-      player.shieldCount = upgrades.shield >= 1 ? 1 : 0;
+
+      // Shield Mastery + Knight Bonus Shield
+      let startShields = upgrades.shield >= 1 ? 1 : 0;
+      if (shapeData.equipped === "diamond") startShields += 1;
+      player.shieldCount = startShields;
+
       player.magnetTimer = 0; player.invincibleTimer = 0;
+      bladeCooldown = 0;
+      vajraCooldown = 420;
+      godReviveReady = shapeData.equipped === "godcore";
+      lightningFlash = 0;
+
+      boss = null;
+      nextBossScore = 1000;
+      bossShots = []; attackOrbs = []; playerShots = [];
+
       lives = START_LIVES; revivesUsed = 0;
       updateHeartsUI(); updateStatusPills();
       obstacles = []; platforms = []; jumpPads = [];
       coins = []; shields = []; magnetPickups = []; heartPickups = [];
       particles = []; trails = []; floatingTexts = [];
-      score = 0; speed = 6.2; frame = 0; shakeTimer = 0; bgmStep = 0; bgmTimer = 0;
+      score = 0; scoreCarry = 0; speed = dCfg.baseSpeed; frame = 0; shakeTimer = 0; bgmStep = 0; bgmTimer = 0;
       gameOver = false; gameRunning = true;
       scoreEl.innerText = 0;
       updateColorTier(false); updateZone(false);
@@ -996,8 +1475,12 @@
       if (!gameRunning || gameOver || isPaused || isModalOpen()) return;
       initAudio();
       if (player.jumpsLeft > 0) {
-        if (player.jumpsLeft === 1) { player.isFlipping = true; player.flipAngle = 0; }
-        player.dy = player.jumpPower; player.jumpsLeft--; player.onSurface = false; player.landSquash = 0;
+        if (player.jumpsLeft < getMaxJumps()) { player.isFlipping = true; player.flipAngle = 0; }
+        player.dy = player.jumpPower;
+        player.jumpsLeft--;
+        player.onSurface = false;
+        player.landSquash = 0;
+        updateStatusPills();
         playSound("jump");
         spawnParticles(player.x + player.w / 2, player.y + player.h, isRainbowMode ? "RAINBOW" : player.color, 6);
       }
@@ -1010,15 +1493,23 @@
     canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); jump(); });
 
     function addScore(pts) {
-      score += pts;
+      const mult = (DIFF_CFG[settings.difficulty] || DIFF_CFG.normal).scoreMult;
+      scoreCarry += pts * mult;
+      const whole = Math.floor(scoreCarry);
+      if (whole <= 0) return;
+      scoreCarry -= whole;
+      score += whole;
       scoreEl.innerText = score.toLocaleString();
+      addMissionProgress("score", score, true);
       if (score > highScore) {
         highScore = score; setVal("neonDashHigh", highScore); highScoreEl.innerText = highScore.toLocaleString();
       }
-      updateColorTier(true); updateZone(true);
+      updateColorTier(true);
+      updateZone(true);
+      if (score >= nextBossScore && !boss) spawnBoss();
     }
 
-    // --- 6. 2D PNG Sprite Renderer ---
+    // --- 7. 2D PNG Sprite Renderer ---
     function drawWarriorSprite(skinId, glowColor, cycle, isJumping, isTrail, trailAlpha = 1) {
       const img = warriorSprites[skinId];
       const isReady = img && img.complete && img.naturalWidth > 0;
@@ -1069,7 +1560,7 @@
       ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     }
 
-    // --- 7. Pickups ---
+    // --- 8. Pickups & Boss Visuals ---
     function drawMedkitHeart(x, y, size) {
       const bob = Math.sin(Date.now() / 160 + x) * 3, pulse = 1 + Math.sin(Date.now() / 120) * 0.08;
       ctx.save(); ctx.translate(x, y + size / 2 + bob); ctx.scale(pulse, pulse);
@@ -1104,12 +1595,88 @@
       ctx.restore();
     }
 
-    // --- 8. Update Loop ---
+    function drawAttackOrb(orb) {
+      const pulse = 1 + Math.sin(Date.now() / 90) * 0.14;
+      ctx.save();
+      ctx.translate(orb.x, orb.y);
+      ctx.scale(pulse, pulse);
+      ctx.shadowBlur = 16; ctx.shadowColor = "#38bdf8";
+      ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+      ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2; ctx.stroke();
+      // Sword icon inside orb
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-6, 6); ctx.lineTo(6, -6); ctx.stroke();
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-5, 1); ctx.lineTo(-1, 5); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBoss() {
+      if (!boss) return;
+      const cx = boss.x + 36, cy = boss.y + 44;
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Boss Aura
+      ctx.shadowBlur = 22;
+      ctx.shadowColor = boss.hitFlash > 0 ? "#ffffff" : boss.color;
+
+      // Crown / Horns
+      ctx.fillStyle = boss.hitFlash > 0 ? "#ffffff" : "#facc15";
+      ctx.beginPath();
+      ctx.moveTo(-24, -26); ctx.lineTo(-32, -46); ctx.lineTo(-12, -32);
+      ctx.lineTo(0, -50); ctx.lineTo(12, -32);
+      ctx.lineTo(32, -46); ctx.lineTo(24, -26);
+      ctx.closePath(); ctx.fill();
+
+      // Boss Body
+      ctx.fillStyle = boss.hitFlash > 0 ? "#ffffff" : "#1e1b2e";
+      ctx.strokeStyle = boss.color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-30, -28, 60, 64, 16);
+      ctx.fill(); ctx.stroke();
+
+      // Glowing Angry Eyes
+      ctx.fillStyle = boss.hitFlash > 0 ? "#ef4444" : "#fde047";
+      ctx.beginPath();
+      ctx.ellipse(-12, -8, 6, 4, -0.2, 0, Math.PI * 2);
+      ctx.ellipse(10, -8, 6, 4, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Fangs
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(-14, 10); ctx.lineTo(-10, 20); ctx.lineTo(-6, 10);
+      ctx.moveTo(4, 10); ctx.lineTo(8, 20); ctx.lineTo(12, 10);
+      ctx.fill();
+      ctx.restore();
+
+      // Boss Health Bar at Top of Canvas
+      const barW = 260, barH = 12;
+      const bx = (canvas.width - barW) / 2, by = 14;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.fillRect(bx - 2, by - 2, barW + 4, barH + 4);
+      const hpRatio = Math.max(0, boss.hp / boss.maxHp);
+      ctx.fillStyle = boss.color;
+      ctx.fillRect(bx, by, barW * hpRatio, barH);
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.2;
+      ctx.strokeRect(bx, by, barW, barH);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${boss.name} (Lv.${boss.level}) — ${Math.ceil(boss.hp)} / ${boss.maxHp}`, canvas.width / 2, by + 24);
+    }
+
+    // --- 9. Fixed-60-FPS Update Loop ---
     function update() {
       if (!gameRunning || gameOver || isPaused || isModalOpen()) return;
       frame++;
       gridOffset = (gridOffset + speed) % 40;
       if (shakeTimer > 0) shakeTimer--;
+      if (lightningFlash > 0) lightningFlash--;
       if (player.invincibleTimer > 0) player.invincibleTimer--;
       if (player.landSquash > 0) player.landSquash--;
       if (player.magnetTimer > 0) {
@@ -1117,7 +1684,47 @@
         if (player.magnetTimer % 15 === 0 || player.magnetTimer === 0) updateStatusPills();
       }
 
-      const beatInterval = Math.max(7, Math.floor(13 - (speed - 6) * 0.65));
+      // Warrior Active Cooldowns
+      if (shapeData.equipped === "triangle" && bladeCooldown > 0) {
+        bladeCooldown--;
+        if (bladeCooldown % 30 === 0 || bladeCooldown === 0) updateStatusPills();
+      }
+      if (shapeData.equipped === "godcore") {
+        if (vajraCooldown > 0) {
+          vajraCooldown--;
+          if (vajraCooldown % 30 === 0) updateStatusPills();
+        } else {
+          // Vajra Lightning Strike every 14 seconds!
+          vajraCooldown = 840;
+          lightningFlash = 10;
+          shakeTimer = 10;
+          playSound("slash");
+          updateStatusPills();
+          let cleared = 0;
+          obstacles.forEach(o => {
+            spawnParticles(o.x + o.w / 2, o.y + o.h / 2, "#fde047", 14);
+            cleared++;
+          });
+          obstacles = [];
+          if (boss) {
+            boss.hp -= 15;
+            boss.hitFlash = 8;
+            spawnParticles(boss.x + 36, boss.y + 44, "#fde047", 18);
+            if (boss.hp <= 0) defeatBoss();
+          }
+          if (cleared > 0) {
+            const bonus = cleared * 5;
+            totalCoins += bonus;
+            updateCoinsUI();
+            addMissionProgress("coins", bonus, false);
+            spawnFloatingText(player.x + 60, player.y - 24, `⚡ ဝရဇိန်မိုးကြိုး! +${bonus} 🪙`, "#fde047");
+          } else {
+            spawnFloatingText(player.x + 60, player.y - 24, "⚡ ဝရဇိန်မိုးကြိုး!", "#fde047");
+          }
+        }
+      }
+
+      const beatInterval = Math.max(8, Math.floor(13 - (speed - 4.5) * 0.55));
       bgmTimer++;
       if (bgmTimer >= beatInterval) { bgmTimer = 0; playBgmStep(); }
 
@@ -1138,7 +1745,10 @@
         heavenClouds.forEach(c => { c.x -= speed * 0.35; if (c.x + c.w < -20) { c.x = canvas.width + 40; c.y = 35 + Math.random() * 145; } });
       }
 
-      if (frame % 260 === 0 && speed < MAX_SPEED) speed = Math.min(MAX_SPEED, speed + 0.45);
+      const dCfg = DIFF_CFG[settings.difficulty] || DIFF_CFG.normal;
+      if (frame % 360 === 0 && speed < dCfg.maxSpeed) {
+        speed = Math.min(dCfg.maxSpeed, speed + dCfg.stepInc);
+      }
       if (frame % 6 === 0) addScore(1);
 
       if (frame % 3 === 0) trails.push({ x: player.x, y: player.y, alpha: 0.26, color: getActiveColor(), shape: shapeData.equipped, flip: player.flipAngle });
@@ -1153,70 +1763,152 @@
       for (let i = platforms.length - 1; i >= 0; i--) {
         let pl = platforms[i]; pl.x -= speed;
         if (player.dy >= 0 && prevBottom <= pl.y + 8 && player.y + player.h >= pl.y && player.x + player.w - 6 > pl.x && player.x + 6 < pl.x + pl.w) {
-          player.y = pl.y - player.h; player.dy = 0; player.jumpsLeft = 2; player.isFlipping = false; player.flipAngle = 0; player.onSurface = true;
+          player.y = pl.y - player.h; player.dy = 0; player.jumpsLeft = getMaxJumps(); player.isFlipping = false; player.flipAngle = 0; player.onSurface = true;
         }
         if (pl.x + pl.w < 0) platforms.splice(i, 1);
       }
 
       if (player.y + player.h >= GROUND_Y) {
-        player.y = GROUND_Y - player.h; player.dy = 0; player.jumpsLeft = 2; player.isFlipping = false; player.flipAngle = 0; player.onSurface = true;
+        player.y = GROUND_Y - player.h; player.dy = 0; player.jumpsLeft = getMaxJumps(); player.isFlipping = false; player.flipAngle = 0; player.onSurface = true;
       }
 
-      if (!wasOnSurface && player.onSurface) player.landSquash = 8;
+      if (!wasOnSurface && player.onSurface) { player.landSquash = 8; updateStatusPills(); }
       if (player.onSurface) player.runCycle += speed * 0.06;
       else if (player.isFlipping) { player.flipAngle += 0.28; if (player.flipAngle >= Math.PI * 2) { player.flipAngle = 0; player.isFlipping = false; } }
 
-      const hasRecentGroundObj = (minDist) => obstacles.some(o => o.x > canvas.width - minDist) || jumpPads.some(j => j.x > canvas.width - minDist);
-      const spawnRate = Math.max(46, Math.floor(86 - speed * 3));
-      if (frame % spawnRate === 0 && !hasRecentGroundObj(105)) {
-        const r = Math.random();
-        if (score >= 120 && r < 0.28) obstacles.push({ type: "drone", x: canvas.width, baseY: GROUND_Y - 82, y: GROUND_Y - 82, w: 36, h: 30, phase: Math.random() * Math.PI * 2 });
-        else if (score >= 220 && r < 0.52) obstacles.push({ type: "saw", x: canvas.width, y: GROUND_Y - 36, w: 36, h: 36, rot: 0 });
-        else if (score >= 350 && r < 0.72) obstacles.push({ type: "laser", x: canvas.width, y: GROUND_Y - 86, w: 22, h: 86 });
-        else {
-          const count = score > 300 ? (Math.random() < 0.5 ? 2 : 3) : (Math.random() < 0.5 ? 1 : 2);
-          obstacles.push({ type: "spike", x: canvas.width, y: GROUND_Y - 34, w: count * 22, h: 34, count });
-        }
-      }
+      const px = player.x + player.w / 2, py = player.y + player.h / 2;
 
-      if (frame % 195 === 0) {
-        const pw = 125 + Math.random() * 65, py = GROUND_Y - (78 + Math.random() * 52);
-        platforms.push({ x: canvas.width + 20, y: py, w: pw, h: 12 });
-        if (score >= 500 && Math.random() < 0.4) {
-          obstacles.push({ type: "spike", x: canvas.width + 20 + pw / 2 - 11, y: py - 24, w: 22, h: 24, count: 1 });
-          coins.push({ x: canvas.width + 42, y: py - 22, r: 10 }, { x: canvas.width + pw - 2, y: py - 22, r: 10 });
-        } else {
-          for (let k = 0; k < 3; k++) coins.push({ x: canvas.width + 45 + k * 34, y: py - 22, r: 10 });
-        }
-      }
+      // Boss Update vs Normal Obstacle Spawning
+      if (boss) {
+        if (boss.x > boss.targetX) boss.x -= 2.5;
+        boss.phase += 0.05;
+        boss.y = boss.baseY + Math.sin(boss.phase) * 26;
+        if (boss.hitFlash > 0) boss.hitFlash--;
 
-      if (frame % 315 === 0 && !hasRecentGroundObj(125)) {
-        const jx = canvas.width + 10;
-        jumpPads.push({ x: jx, y: GROUND_Y - 12, w: 42, h: 12, used: false });
-        coins.push({ x: jx + 95, y: GROUND_Y - 155, r: 10 }, { x: jx + 145, y: GROUND_Y - 180, r: 10 }, { x: jx + 195, y: GROUND_Y - 155, r: 10 });
+        // Boss Shoots Fireballs
+        boss.attackTimer--;
+        if (boss.attackTimer <= 0) {
+          boss.attackTimer = Math.max(68, 115 - boss.level * 6);
+          const lowShot = Math.random() < 0.58;
+          bossShots.push({
+            x: boss.x,
+            y: lowShot ? GROUND_Y - 22 : GROUND_Y - 78,
+            r: 11,
+            vx: speed + 2.2
+          });
+        }
+
+        // Spawn Attack Orbs for Player to Pick Up
+        boss.orbTimer--;
+        if (boss.orbTimer <= 0) {
+          boss.orbTimer = 95;
+          attackOrbs.push({
+            x: canvas.width - 130,
+            y: Math.random() < 0.5 ? GROUND_Y - 62 : GROUND_Y - 122,
+            r: 14
+          });
+        }
+      } else {
+        const hasRecentGroundObj = (minDist) => obstacles.some(o => o.x > canvas.width - minDist) || jumpPads.some(j => j.x > canvas.width - minDist);
+        const spawnRate = Math.max(54, Math.floor(96 - speed * 3.2));
+        if (frame % spawnRate === 0 && !hasRecentGroundObj(115)) {
+          const r = Math.random();
+          if (score >= 120 && r < 0.28) obstacles.push({ type: "drone", x: canvas.width, baseY: GROUND_Y - 82, y: GROUND_Y - 82, w: 36, h: 30, phase: Math.random() * Math.PI * 2 });
+          else if (score >= 220 && r < 0.52) obstacles.push({ type: "saw", x: canvas.width, y: GROUND_Y - 36, w: 36, h: 36, rot: 0 });
+          else if (score >= 350 && r < 0.72) obstacles.push({ type: "laser", x: canvas.width, y: GROUND_Y - 86, w: 22, h: 86 });
+          else {
+            const count = score > 300 ? (Math.random() < 0.5 ? 2 : 3) : (Math.random() < 0.5 ? 1 : 2);
+            obstacles.push({ type: "spike", x: canvas.width, y: GROUND_Y - 34, w: count * 22, h: 34, count });
+          }
+        }
+
+        if (frame % 210 === 0) {
+          const pw = 125 + Math.random() * 65, pyPlat = GROUND_Y - (78 + Math.random() * 52);
+          platforms.push({ x: canvas.width + 20, y: pyPlat, w: pw, h: 12 });
+          for (let k = 0; k < 3; k++) coins.push({ x: canvas.width + 45 + k * 34, y: pyPlat - 22, r: 10 });
+        }
+
+        if (frame % 330 === 0 && !hasRecentGroundObj(130)) {
+          const jx = canvas.width + 10;
+          jumpPads.push({ x: jx, y: GROUND_Y - 12, w: 42, h: 12, used: false });
+          coins.push({ x: jx + 95, y: GROUND_Y - 155, r: 10 }, { x: jx + 145, y: GROUND_Y - 180, r: 10 }, { x: jx + 195, y: GROUND_Y - 155, r: 10 });
+        }
       }
 
       if (frame % 115 === 0) coins.push({ x: canvas.width, y: GROUND_Y - 45 - Math.random() * 85, r: 10 });
 
-      const maxShields = upgrades.shield >= 4 ? 2 : 1;
+      const maxShields = getMaxShields();
       const shieldInterval = upgrades.shield >= 2 ? 380 : 520;
       if (frame % shieldInterval === 0 && player.shieldCount < maxShields) shields.push({ x: canvas.width, y: GROUND_Y - 90 - Math.random() * 50, r: 13 });
       if (upgrades.magnet >= 1 && frame % 540 === 0) magnetPickups.push({ x: canvas.width, y: GROUND_Y - 85 - Math.random() * 60, r: 13 });
       const heartInterval = score > 1500 ? 950 : score > 600 ? 780 : 640;
       if (frame % heartInterval === 0) heartPickups.push({ x: canvas.width, y: GROUND_Y - 85 - Math.random() * 65, size: 24 });
 
-      const px = player.x + player.w / 2, py = player.y + player.h / 2;
+      // Update Boss Projectiles, Orbs & Player Slashes
+      for (let i = bossShots.length - 1; i >= 0; i--) {
+        const bs = bossShots[i];
+        bs.x -= bs.vx;
+        if (Math.hypot(px - bs.x, py - bs.y) < player.w / 2 + bs.r - 2) {
+          bossShots.splice(i, 1);
+          if (player.invincibleTimer > 0) {
+          } else if (player.shieldCount > 0) {
+            player.shieldCount--; updateStatusPills(); shakeTimer = 10;
+            if (upgrades.shield >= 3) player.invincibleTimer = 120;
+            playSound("break"); spawnFloatingText(px, player.y - 10, "SHIELD SAVED!", "#4ade80");
+          } else {
+            damagePlayer(px, py);
+          }
+          continue;
+        }
+        if (bs.x + bs.r < 0) bossShots.splice(i, 1);
+      }
 
+      for (let i = attackOrbs.length - 1; i >= 0; i--) {
+        const orb = attackOrbs[i];
+        orb.x -= speed * 0.85;
+        if (Math.hypot(px - orb.x, py - orb.y) < player.w / 2 + orb.r + 6) {
+          attackOrbs.splice(i, 1);
+          playSound("slash");
+          const dmg = shapeData.equipped === "crown" ? 26 : 18;
+          playerShots.push({ x: px + 16, y: py, dmg });
+          spawnFloatingText(px, player.y - 14, "⚔️ ဓားလှိုင်းပစ်!", "#38bdf8");
+          continue;
+        }
+        if (orb.x + orb.r < 0) attackOrbs.splice(i, 1);
+      }
+
+      for (let i = playerShots.length - 1; i >= 0; i--) {
+        const ps = playerShots[i];
+        ps.x += 13;
+        if (boss) {
+          const bx = boss.x + 36, by = boss.y + 44;
+          ps.y += (by - ps.y) * 0.14;
+          if (Math.hypot(ps.x - bx, ps.y - by) < 38) {
+            boss.hp -= ps.dmg;
+            boss.hitFlash = 7;
+            shakeTimer = 6;
+            spawnParticles(bx - 16, by, "#38bdf8", 14);
+            spawnFloatingText(bx, by - 35, `-${ps.dmg}`, "#fde047");
+            playerShots.splice(i, 1);
+            if (boss.hp <= 0) defeatBoss();
+            continue;
+          }
+        }
+        if (ps.x > canvas.width + 30) playerShots.splice(i, 1);
+      }
+
+      // Jump Pads
       for (let i = jumpPads.length - 1; i >= 0; i--) {
         let jp = jumpPads[i]; jp.x -= speed;
         if (!jp.used && player.x + player.w > jp.x && player.x < jp.x + jp.w && player.y + player.h >= jp.y - 4 && player.y + player.h <= GROUND_Y + 4) {
-          jp.used = true; player.dy = -16.2; player.jumpsLeft = 2; player.isFlipping = true; player.flipAngle = 0; playSound("boost");
+          jp.used = true; player.dy = -16.2; player.jumpsLeft = getMaxJumps(); player.isFlipping = true; player.flipAngle = 0; playSound("boost");
           spawnFloatingText(px, player.y - 12, "🚀 SUPER JUMP!", "#4ade80");
           spawnParticles(jp.x + jp.w / 2, jp.y, "#4ade80", 16);
         }
         if (jp.x + jp.w < 0) jumpPads.splice(i, 1);
       }
 
+      // Obstacles Collision + Blade Striker Skill
       for (let i = obstacles.length - 1; i >= 0; i--) {
         let obs = obstacles[i];
         if (obs.type === "drone") {
@@ -1230,29 +1922,48 @@
         const pad = obs.type === "spike" ? 7 : 5;
         if (player.x + pad < obs.x + obs.w - pad && player.x + player.w - pad > obs.x + pad && player.y + pad < obs.y + obs.h - pad && player.y + player.h - pad > obs.y + pad) {
           if (player.invincibleTimer > 0) {
+          } else if (shapeData.equipped === "triangle" && bladeCooldown === 0) {
+            // Blade Striker Skill: Slash obstacle & earn +10 gold!
+            bladeCooldown = 480;
+            updateStatusPills();
+            totalCoins += 10;
+            updateCoinsUI();
+            addMissionProgress("coins", 10, false);
+            playSound("slash");
+            shakeTimer = 8;
+            spawnFloatingText(px, player.y - 12, "⚔️ ဓားခုတ်ချက်! +10 🪙", "#38bdf8");
+            spawnParticles(obs.x + obs.w / 2, obs.y + obs.h / 2, "#38bdf8", 18);
+            obstacles.splice(i, 1);
+            continue;
           } else if (player.shieldCount > 0) {
             player.shieldCount--; updateStatusPills(); shakeTimer = 10;
             if (upgrades.shield >= 3) player.invincibleTimer = 120;
             playSound("break"); spawnFloatingText(px, player.y - 10, "SHIELD SAVED!", "#4ade80");
             spawnParticles(obs.x + obs.w / 2, obs.y + obs.h / 2, "#4ade80", 18); obstacles.splice(i, 1); continue;
           } else {
-            lives--; updateHeartsUI(); shakeTimer = 14; obstacles.splice(i, 1);
-            if (lives <= 0) triggerGameOver();
-            else { player.invincibleTimer = 90; playSound("hurt"); spawnFloatingText(px, player.y - 10, "-1 ❤️", "#f43f5e"); spawnParticles(px, py, "#f43f5e", 16); }
+            obstacles.splice(i, 1);
+            damagePlayer(px, py);
             continue;
           }
         }
         if (obs.x + obs.w < -20) obstacles.splice(i, 1);
       }
 
-      const coinGain = UPGRADE_CFG.coins.values[upgrades.coins];
-      const magRadius = UPGRADE_CFG.magnet.radii[upgrades.magnet];
+      // Coins (with Star Paladin passive aura & Cyber King 2x multiplier)
+      let coinGain = UPGRADE_CFG.coins.values[upgrades.coins];
+      if (shapeData.equipped === "crown") coinGain *= 2;
+
+      const activeMag = player.magnetTimer > 0 ? UPGRADE_CFG.magnet.radii[upgrades.magnet] : 0;
+      const passiveMag = shapeData.equipped === "star" ? 125 : 0;
+      const magRadius = Math.max(activeMag, passiveMag);
+
       for (let i = coins.length - 1; i >= 0; i--) {
         let c = coins[i]; c.x -= speed;
         const dx = px - c.x, dy = py - c.y, dist = Math.hypot(dx, dy);
-        if (player.magnetTimer > 0 && dist < magRadius && dist > 1) { c.x += (dx / dist) * 9.5; c.y += (dy / dist) * 9.5; }
+        if (magRadius > 0 && dist < magRadius && dist > 1) { c.x += (dx / dist) * 9.5; c.y += (dy / dist) * 9.5; }
         if (dist < player.w / 2 + c.r + 6) {
           addScore(25); totalCoins += coinGain; updateCoinsUI(); playSound("coin");
+          addMissionProgress("coins", coinGain, false);
           spawnFloatingText(c.x, c.y - 10, `+${coinGain} 🪙`, "#fde047"); spawnParticles(c.x, c.y, "#facc15", 10);
           coins.splice(i, 1); continue;
         }
@@ -1295,7 +2006,7 @@
       for (let i = floatingTexts.length - 1; i >= 0; i--) { let ft = floatingTexts[i]; ft.y -= 1.1; ft.life--; if (ft.life <= 0) floatingTexts.splice(i, 1); }
     }
 
-    // --- 9. Myanmar 5-Zone Background Renderer ---
+    // --- 10. Myanmar 5-Zone Background Renderer ---
     function drawZoneBackground() {
       const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
       if (currentZone === 0) { sky.addColorStop(0, "#1c0f2e"); sky.addColorStop(0.55, "#9a3412"); sky.addColorStop(1, "#f59e0b"); }
@@ -1366,7 +2077,6 @@
       }
     }
 
-    // --- 10. Myanmar Obstacles Renderer ---
     function drawObstacle(obs) {
       if (obs.type === "spike") {
         const sw = obs.w / obs.count;
@@ -1457,9 +2167,19 @@
       });
 
       const px = player.x + player.w / 2, py = player.y + player.h / 2;
-      if (player.magnetTimer > 0) {
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.45)"; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+
+      // Magnet or Star Paladin Aura Ring
+      if (player.magnetTimer > 0 || shapeData.equipped === "star") {
+        ctx.strokeStyle = player.magnetTimer > 0 ? "rgba(56, 189, 248, 0.45)" : "rgba(250, 204, 21, 0.35)";
+        ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
         ctx.beginPath(); ctx.arc(px, py, 38 + Math.sin(Date.now() / 100) * 3, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      // Blade Striker Ready Aura
+      if (shapeData.equipped === "triangle" && bladeCooldown === 0) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, py - 2, 31, -0.6, 0.6); ctx.stroke();
       }
 
       const showPlayer = player.invincibleTimer === 0 || Math.floor(player.invincibleTimer / 5) % 2 === 0;
@@ -1473,10 +2193,31 @@
         ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3; ctx.shadowBlur = 12; ctx.shadowColor = "#4ade80";
         ctx.beginPath(); ctx.arc(px, py - 2, 34, 0, Math.PI * 2); ctx.stroke();
         if (player.shieldCount >= 2) { ctx.strokeStyle = "#86efac"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py - 2, 40, 0, Math.PI * 2); ctx.stroke(); }
+        if (player.shieldCount >= 3) { ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py - 2, 45, 0, Math.PI * 2); ctx.stroke(); }
         ctx.shadowBlur = 0;
       }
 
       obstacles.forEach(drawObstacle);
+      drawBoss();
+
+      // Boss Fireballs
+      bossShots.forEach(bs => {
+        ctx.fillStyle = "#ef4444"; ctx.shadowBlur = 14; ctx.shadowColor = "#f97316";
+        ctx.beginPath(); ctx.arc(bs.x, bs.y, bs.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.arc(bs.x - 3, bs.y, bs.r * 0.5, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+
+      // Attack Orbs & Player Sword Slashes
+      attackOrbs.forEach(drawAttackOrb);
+      playerShots.forEach(ps => {
+        ctx.strokeStyle = "#38bdf8"; ctx.shadowBlur = 14; ctx.shadowColor = "#38bdf8"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(ps.x, ps.y, 16, -0.9, 0.9); ctx.stroke();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(ps.x + 2, ps.y, 14, -0.7, 0.7); ctx.stroke();
+      });
+      ctx.shadowBlur = 0;
 
       coins.forEach(c => {
         const spinW = Math.max(3, Math.abs(Math.cos(Date.now() / 160 + c.x * 0.05)) * c.r);
@@ -1494,7 +2235,12 @@
       particles.forEach(p => { ctx.fillStyle = p.color; ctx.globalAlpha = p.life / 25; ctx.fillRect(p.x, p.y, 5, 5); });
       ctx.globalAlpha = 1;
 
-      ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center";
+      if (lightningFlash > 0) {
+        ctx.fillStyle = `rgba(253, 224, 71, ${lightningFlash * 0.035})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center";
       floatingTexts.forEach(ft => { ctx.fillStyle = ft.color; ctx.globalAlpha = Math.min(1, ft.life / 20); ctx.fillText(ft.text, ft.x, ft.y); });
       ctx.globalAlpha = 1;
 
@@ -1508,12 +2254,24 @@
     updateStatusPills();
     updateHomeUI();
 
-    function gameLoop() {
-      update();
+    // Fixed 60 FPS Loop (prevents 90Hz/120Hz phones from running 2x faster)
+    let lastFrameTime = 0, accumulator = 0;
+    const FIXED_STEP = 1000 / 60;
+
+    function gameLoop(timestamp) {
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const dt = Math.min(timestamp - lastFrameTime, 100);
+      lastFrameTime = timestamp;
+      accumulator += dt;
+
+      while (accumulator >= FIXED_STEP) {
+        update();
+        accumulator -= FIXED_STEP;
+      }
       draw();
       requestAnimationFrame(gameLoop);
     }
-    gameLoop();
+    requestAnimationFrame(gameLoop);
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {

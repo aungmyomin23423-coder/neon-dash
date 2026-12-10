@@ -457,7 +457,7 @@
     </div>
   </div>
 
-  <div id="hint">Space / နှိပ်ပြီး ခုန်ပါ | Boss ပေါ်လာရင် ⚔️ အလင်းဓားလုံးကို ခုန်ကောက်ပြီး ပြန်ပစ်ပါ!</div>
+  <div id="hint">Space / နှိပ်ပြီး ခုန်ပါ | အမှတ် 5,000 တိုင်း Boss ပေါ်လာရင် ⚔️ အလင်းဓားလုံး ကောက်ပစ်ပါ!</div>
 
   <!-- Shop Modal -->
   <div id="shop-modal" class="modal-backdrop">
@@ -522,7 +522,7 @@
       </div>
       <div class="modal-body">
         <div class="item-desc" style="color:#cbd5e1;line-height:1.5;">
-          အမှတ်များလာလေ သူရဲကောင်းရဲ့ အလင်းရောင်နဲ့ ဂိမ်းဘောင်အရောင် ပြောင်းလဲသွားမယ်။ အမှတ် <b>1,000</b> တိုင်း ဒေသ Boss တစ်ကောင်စီ ထွက်လာမယ်။
+          အမှတ်များလာလေ သူရဲကောင်းရဲ့ အလင်းရောင်နဲ့ ဂိမ်းဘောင်အရောင် ပြောင်းလဲသွားမယ်။ အမှတ် <b>5,000</b> တိုင်း ဒေသ Boss တစ်ကောင်စီ ထွက်လာမယ်။
         </div>
         <div id="rank-list" style="display:flex;flex-direction:column;gap:7px;"></div>
       </div>
@@ -575,6 +575,8 @@
 
     // --- 1. Core Configs & Speed Balance (Fixed 60 FPS) ---
     const REVIVE_COSTS = [500, 1500, 3000];
+    const BOSS_STEP_SCORE = 5000;
+
     const DIFF_CFG = {
       easy:   { label: "🐢 အေးဆေး",      baseSpeed: 4.5, maxSpeed: 8.5,  stepInc: 0.22, scoreMult: 1.0 },
       normal: { label: "🏃 ပုံမှန်",      baseSpeed: 5.2, maxSpeed: 10.5, stepInc: 0.30, scoreMult: 1.0 },
@@ -614,7 +616,6 @@
       }
     };
 
-    // 7 Myanmar Warriors with Unique Active/Passive Skills
     const WARRIORS = [
       {
         id: "cube", img: "runner.png", name: "🏃 လုလင်ပျို", cost: 0,
@@ -669,12 +670,27 @@
     ];
 
     const ZONES = [
-      { name: "🏛️ ပုဂံနေဝင်ချိန်",      color: "#f97316", bossName: "👹 ပုဂံစောင့် ဘီလူးမင်း",    bossColor: "#f97316", bossType: "ogre" },
-      { name: "🏯 မန္တလေးနန်းမြို့ရိုး", color: "#ef4444", bossName: "🐉 နန်းမြို့စောင့် မီးနဂါး",   bossColor: "#ef4444", bossType: "dragon" },
-      { name: "🎋 ဝါးတောနက်",           color: "#22c55e", bossName: "👺 ဝါးတောသခင် မှော်ဘီလူး",    bossColor: "#22c55e", bossType: "forest" },
-      { name: "🌋 ပုပ္ပားတောင်",          color: "#f59e0b", bossName: "🔥 ပုပ္ပားတောင်စောင့် မီးနတ်ဆိုး", bossColor: "#f59e0b", bossType: "spirit" },
-      { name: "✨ နတ်ပြည်တာဝတိံသာ",    color: "#fde047", bossName: "⚡ စစ်သူကြီး အသုရာမင်း",      bossColor: "#fde047", bossType: "asura" }
+      { name: "🏛️ ပုဂံနေဝင်ချိန်",      color: "#f97316" },
+      { name: "🏯 မန္တလေးနန်းမြို့ရိုး", color: "#ef4444" },
+      { name: "🎋 ဝါးတောနက်",           color: "#22c55e" },
+      { name: "🌋 ပုပ္ပားတောင်",          color: "#f59e0b" },
+      { name: "✨ နတ်ပြည်တာဝတိံသာ",    color: "#fde047" }
     ];
+
+    // 5 Bosses appearing every 5,000 points in order, each stronger with signature attacks
+    const BOSS_LIST = [
+      { img: "boss1.png", name: "👹 ပုဂံစောင့် ဘီလူးမင်း",        color: "#f97316", baseHp: 90,  weapon: "club" },
+      { img: "boss2.png", name: "🐉 နန်းမြို့စောင့် မီးနဂါး",       color: "#ef4444", baseHp: 150, weapon: "fire" },
+      { img: "boss3.png", name: "👺 ဝါးတောသခင် မှော်ဘီလူး",        color: "#22c55e", baseHp: 220, weapon: "jade_orb" },
+      { img: "boss4.png", name: "🔥 ပုပ္ပားတောင်စောင့် မီးနတ်ဆိုး", color: "#f59e0b", baseHp: 300, weapon: "fire_spear" },
+      { img: "boss5.png", name: "⚡ စစ်သူကြီး အသုရာမင်း",          color: "#fde047", baseHp: 400, weapon: "lightning" }
+    ];
+
+    const bossSprites = BOSS_LIST.map(b => {
+      const img = new Image();
+      img.src = b.img;
+      return img;
+    });
 
     const BGM_OPTIONS = [
       { id: "auto", label: "🔄 ဒေသအလိုက် အလိုအလျောက် (Auto)" },
@@ -719,8 +735,8 @@
     function createFreshMissions() {
       return [
         { id: "coins", label: "ရွှေ ၁၅၀ ကောက်ပါ", target: 150, progress: 0, reward: 400, claimed: false },
-        { id: "score", label: "တစ်ပွဲတည်း အမှတ် 1,200 ရောက်အောင်ပြေးပါ", target: 1200, progress: 0, reward: 600, claimed: false },
-        { id: "boss",  label: "ဒေသ Boss ၁ ကောင် အနိုင်ယူပါ", target: 1, progress: 0, reward: 1000, claimed: false }
+        { id: "score", label: "တစ်ပွဲတည်း အမှတ် 2,500 ရောက်အောင်ပြေးပါ", target: 2500, progress: 0, reward: 600, claimed: false },
+        { id: "boss",  label: "5,000 မှတ် Boss ၁ ကောင် အနိုင်ယူပါ", target: 1, progress: 0, reward: 1200, claimed: false }
       ];
     }
 
@@ -883,14 +899,14 @@
     let speed = 5.2, frame = 0, gridOffset = 0, shakeTimer = 0;
 
     // Warrior Skill States
-    let bladeCooldown = 0;       // for 'triangle' (Blade Striker)
-    let vajraCooldown = 0;       // for 'godcore' (Neon God lightning)
-    let godReviveReady = false;  // for 'godcore' (1 free auto-revive)
+    let bladeCooldown = 0;
+    let vajraCooldown = 0;
+    let godReviveReady = false;
     let lightningFlash = 0;
 
-    // Boss Battle States
+    // Boss Battle States (Every 5,000 points)
     let boss = null;
-    let nextBossScore = 1000;
+    let nextBossScore = BOSS_STEP_SCORE;
     let bossShots = [], attackOrbs = [], playerShots = [];
 
     function isModalOpen() {
@@ -960,7 +976,6 @@
         magnetStatusEl.innerText = `🧲 ${Math.ceil(player.magnetTimer / 60)}s`;
       } else magnetStatusEl.style.display = "none";
 
-      // Warrior Skill Status Pill
       const eq = shapeData.equipped;
       if (eq === "triangle") {
         skillStatusEl.style.display = "inline";
@@ -1004,7 +1019,7 @@
       zoneBadgeEl.style.color = z.color;
     }
 
-    // --- 4. Modals (Shop, Daily/Login, Settings, Rank Guide) ---
+    // --- 4. Modals ---
     function openShop(tab = "upgrades") {
       initAudio();
       activeShopTab = tab;
@@ -1081,7 +1096,6 @@
     function renderDailyModal() {
       dailyContent.innerHTML = "";
 
-      // 1. 7-Day Login Streak Section
       const loginBox = document.createElement("div");
       loginBox.className = "shop-item";
       loginBox.style.flexDirection = "column";
@@ -1124,13 +1138,12 @@
         };
       }
 
-      // 2. Daily Missions Section
       const secTitle = document.createElement("div");
       secTitle.className = "setting-section-title";
       secTitle.innerText = "📜 နေ့စဉ်မစ်ရှင် ၃ ခု (နေ့တိုင်း အသစ်ပြောင်းမည်)";
       dailyContent.appendChild(secTitle);
 
-      dailyData.missions.forEach((m, idx) => {
+      dailyData.missions.forEach(m => {
         const pct = Math.min(100, Math.floor((m.progress / m.target) * 100));
         const canClaim = m.progress >= m.target && !m.claimed;
         const row = document.createElement("div");
@@ -1164,7 +1177,6 @@
         dailyContent.appendChild(row);
       });
 
-      // 3. All-Clear Bonus
       const allDone = dailyData.missions.every(m => m.claimed);
       const bonusRow = document.createElement("div");
       bonusRow.className = "shop-item";
@@ -1240,7 +1252,6 @@
       });
     }
 
-    // Difficulty Button Bindings
     ["easy", "normal", "hard"].forEach(k => {
       document.getElementById("diff-" + k).onclick = () => {
         initAudio();
@@ -1250,7 +1261,6 @@
       };
     });
 
-    // Button Bindings
     document.getElementById("home-play-btn").onclick = () => { initAudio(); resetGame(); };
     document.getElementById("home-daily-btn").onclick = () => { initAudio(); renderDailyModal(); dailyModal.classList.add("show"); };
     document.getElementById("home-upgrade-btn").onclick = () => openShop("upgrades");
@@ -1317,37 +1327,39 @@
       }
     }
 
-    // --- 5. Boss Battle Engine ---
+    // --- 5. Boss Battle Engine (Every 5,000 points, Sequential & Escalating) ---
     function spawnBoss() {
-      const zIdx = currentZone % ZONES.length;
-      const z = ZONES[zIdx];
-      const level = Math.max(1, Math.floor(nextBossScore / 1000));
-      const maxHp = 45 + level * 20;
+      const level = Math.max(1, Math.floor(nextBossScore / BOSS_STEP_SCORE));
+      const bossIdx = (level - 1) % BOSS_LIST.length;
+      const cycle = Math.floor((level - 1) / BOSS_LIST.length);
+      const bCfg = BOSS_LIST[bossIdx];
+      const maxHp = bCfg.baseHp + cycle * 220;
+
       boss = {
-        zoneIdx: zIdx,
+        bossIdx,
         level,
-        name: z.bossName,
-        color: z.bossColor,
-        type: z.bossType,
+        name: bCfg.name,
+        color: bCfg.color,
+        weapon: bCfg.weapon,
         hp: maxHp,
         maxHp,
-        x: canvas.width + 60,
-        targetX: canvas.width - 92,
-        y: GROUND_Y - 96,
-        baseY: GROUND_Y - 96,
+        x: canvas.width + 80,
+        targetX: canvas.width - 122,
+        y: GROUND_Y - 115,
+        baseY: GROUND_Y - 115,
         phase: 0,
-        attackTimer: 70,
-        orbTimer: 40,
+        attackTimer: 65,
+        orbTimer: 35,
         hitFlash: 0
       };
       obstacles = [];
       playSound("evolve");
-      spawnFloatingText(canvas.width / 2, 65, `⚠️ BOSS ပေါ်လာပြီ: ${z.bossName}!`, z.bossColor);
+      spawnFloatingText(canvas.width / 2, 68, `⚠️ BOSS ထွက်လာပြီ: ${bCfg.name}!`, bCfg.color);
     }
 
     function defeatBoss() {
       if (!boss) return;
-      const rewardGold = Math.min(2500, 400 + boss.level * 150);
+      const rewardGold = 1000 + boss.level * 500;
       totalCoins += rewardGold;
       updateCoinsUI();
       addMissionProgress("coins", rewardGold, false);
@@ -1356,15 +1368,15 @@
       if (lives < MAX_LIVES) { lives++; updateHeartsUI(); }
       playSound("bossWin");
       shakeTimer = 18;
-      spawnParticles(boss.x + 35, boss.y + 45, boss.color, 36);
-      spawnParticles(boss.x + 35, boss.y + 45, "#fde047", 24);
-      spawnFloatingText(canvas.width / 2, 85, `🎉 BOSS အောင်နိုင်ပြီ! +${rewardGold.toLocaleString()} 🪙 & +1 ❤️`, "#fde047");
+      spawnParticles(boss.x + 55, boss.y + 55, boss.color, 38);
+      spawnParticles(boss.x + 55, boss.y + 55, "#fde047", 26);
+      spawnFloatingText(canvas.width / 2, 85, `🎉 BOSS အနိုင်ရပြီ! +${rewardGold.toLocaleString()} 🪙 & +1 ❤️`, "#fde047");
 
       boss = null;
       bossShots = [];
       attackOrbs = [];
       playerShots = [];
-      nextBossScore += 1000;
+      nextBossScore += BOSS_STEP_SCORE;
     }
 
     // --- 6. Damage, Revive & Reset ---
@@ -1373,7 +1385,6 @@
       updateHeartsUI();
       shakeTimer = 14;
       if (lives <= 0) {
-        // Neon God Free Auto-Revive Skill
         if (shapeData.equipped === "godcore" && godReviveReady) {
           godReviveReady = false;
           lives = 2;
@@ -1442,7 +1453,6 @@
       player.y = GROUND_Y - player.h; player.dy = 0; player.jumpsLeft = getMaxJumps();
       player.flipAngle = 0; player.isFlipping = false; player.onSurface = true; player.landSquash = 0;
 
-      // Shield Mastery + Knight Bonus Shield
       let startShields = upgrades.shield >= 1 ? 1 : 0;
       if (shapeData.equipped === "diamond") startShields += 1;
       player.shieldCount = startShields;
@@ -1454,7 +1464,7 @@
       lightningFlash = 0;
 
       boss = null;
-      nextBossScore = 1000;
+      nextBossScore = BOSS_STEP_SCORE;
       bossShots = []; attackOrbs = []; playerShots = [];
 
       lives = START_LIVES; revivesUsed = 0;
@@ -1560,7 +1570,7 @@
       ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     }
 
-    // --- 8. Pickups & Boss Visuals ---
+    // --- 8. Pickups, Boss & Custom Boss Projectiles ---
     function drawMedkitHeart(x, y, size) {
       const bob = Math.sin(Date.now() / 160 + x) * 3, pulse = 1 + Math.sin(Date.now() / 120) * 0.08;
       ctx.save(); ctx.translate(x, y + size / 2 + bob); ctx.scale(pulse, pulse);
@@ -1604,7 +1614,6 @@
       ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
       ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2; ctx.stroke();
-      // Sword icon inside orb
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(-6, 6); ctx.lineTo(6, -6); ctx.stroke();
       ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2;
@@ -1612,51 +1621,113 @@
       ctx.restore();
     }
 
+    // Custom Weapon Visual for Each of the 5 Bosses
+    function drawBossShot(bs) {
+      ctx.save();
+      ctx.translate(bs.x, bs.y);
+
+      if (bs.weapon === "club") {
+        // 1. ပုဂံဘီလူးမင်း — ရွှေဆူးတပ် တင်းပုတ် (Spinning Spiked War Club)
+        ctx.rotate(bs.rot || 0);
+        ctx.shadowBlur = 14; ctx.shadowColor = "#f97316";
+        ctx.fillStyle = "#92400e";
+        ctx.fillRect(-3, 2, 6, 14); // လက်ကိုင်ရိုး
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.ellipse(0, -4, 8, 12, 0, 0, Math.PI * 2); // တင်းပုတ်ခေါင်း
+        ctx.fill();
+        ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 1.5; ctx.stroke();
+        // ဆူးချွန်များ
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.moveTo(-8, -4); ctx.lineTo(-13, -4); ctx.lineTo(-8, -1);
+        ctx.moveTo(8, -4); ctx.lineTo(13, -4); ctx.lineTo(8, -1);
+        ctx.moveTo(-2, -16); ctx.lineTo(0, -21); ctx.lineTo(2, -16);
+        ctx.fill();
+      } else if (bs.weapon === "fire") {
+        // 2. မန္တလေးမီးနဂါး — နဂါးမီးတောက် (Dragon Fireball)
+        ctx.shadowBlur = 18; ctx.shadowColor = "#ef4444";
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.arc(-2, 0, 12, Math.PI * 0.5, Math.PI * 1.5);
+        ctx.lineTo(22, -6); ctx.lineTo(16, 0); ctx.lineTo(22, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.arc(-2, 0, 6, 0, Math.PI * 2); ctx.fill();
+      } else if (bs.weapon === "jade_orb") {
+        // 3. ဝါးတောမှော်ဘီလူး — အစိမ်းရောင် စွမ်းအားလုံး (Emerald Magic Energy Orb)
+        const pulse = 1 + Math.sin(Date.now() / 70) * 0.15;
+        ctx.scale(pulse, pulse);
+        ctx.shadowBlur = 18; ctx.shadowColor = "#22c55e";
+        ctx.fillStyle = "#16a34a";
+        ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#bbf7d0";
+        ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.stroke();
+      } else if (bs.weapon === "fire_spear") {
+        // 4. ပုပ္ပားမီးနတ်ဆိုး — မီးတောက်လှံ (Flaming Spear)
+        ctx.shadowBlur = 16; ctx.shadowColor = "#f59e0b";
+        ctx.strokeStyle = "#b45309"; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(22, 0); ctx.stroke();
+        // မီးတောက်လှံသွား
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.moveTo(-24, 0); ctx.lineTo(-10, -7); ctx.lineTo(-13, 0); ctx.lineTo(-10, 7);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.moveTo(-20, 0); ctx.lineTo(-12, -3.5); ctx.lineTo(-12, 3.5);
+        ctx.closePath(); ctx.fill();
+      } else {
+        // 5. စစ်သူကြီး အသုရာမင်း — ရွှေရောင် မိုးကြိုးတန်း (Golden Lightning Bolt)
+        ctx.shadowBlur = 18; ctx.shadowColor = "#fde047";
+        ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(22, -6); ctx.lineTo(8, 4); ctx.lineTo(12, -3);
+        ctx.lineTo(-6, 6); ctx.lineTo(-2, -2); ctx.lineTo(-22, 4);
+        ctx.stroke();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     function drawBoss() {
       if (!boss) return;
-      const cx = boss.x + 36, cy = boss.y + 44;
-      ctx.save();
-      ctx.translate(cx, cy);
+      const cx = boss.x + 56, cy = boss.y + 56;
+      const t = Date.now() / 180;
+      const flash = boss.hitFlash > 0;
+      const bImg = bossSprites[boss.bossIdx];
 
-      // Boss Aura
-      ctx.shadowBlur = 22;
-      ctx.shadowColor = boss.hitFlash > 0 ? "#ffffff" : boss.color;
-
-      // Crown / Horns
-      ctx.fillStyle = boss.hitFlash > 0 ? "#ffffff" : "#facc15";
-      ctx.beginPath();
-      ctx.moveTo(-24, -26); ctx.lineTo(-32, -46); ctx.lineTo(-12, -32);
-      ctx.lineTo(0, -50); ctx.lineTo(12, -32);
-      ctx.lineTo(32, -46); ctx.lineTo(24, -26);
-      ctx.closePath(); ctx.fill();
-
-      // Boss Body
-      ctx.fillStyle = boss.hitFlash > 0 ? "#ffffff" : "#1e1b2e";
-      ctx.strokeStyle = boss.color;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(-30, -28, 60, 64, 16);
-      ctx.fill(); ctx.stroke();
-
-      // Glowing Angry Eyes
-      ctx.fillStyle = boss.hitFlash > 0 ? "#ef4444" : "#fde047";
-      ctx.beginPath();
-      ctx.ellipse(-12, -8, 6, 4, -0.2, 0, Math.PI * 2);
-      ctx.ellipse(10, -8, 6, 4, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Fangs
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.moveTo(-14, 10); ctx.lineTo(-10, 20); ctx.lineTo(-6, 10);
-      ctx.moveTo(4, 10); ctx.lineTo(8, 20); ctx.lineTo(12, 10);
-      ctx.fill();
-      ctx.restore();
+      if (bImg && bImg.complete && bImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.translate(cx, cy + Math.sin(t) * 4);
+        ctx.shadowBlur = 22;
+        ctx.shadowColor = flash ? "#ffffff" : boss.color;
+        if (flash) ctx.filter = "brightness(2.2)";
+        ctx.drawImage(bImg, -58, -58, 116, 116);
+        ctx.restore();
+      } else {
+        // Fallback Vector Art if PNG not uploaded yet
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.shadowBlur = 22;
+        ctx.shadowColor = flash ? "#ffffff" : boss.color;
+        ctx.fillStyle = flash ? "#ffffff" : "#1e1b2e";
+        ctx.strokeStyle = boss.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-34, -36, 68, 72, 16); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath(); ctx.arc(-12, -10, 5, 0, Math.PI * 2); ctx.arc(10, -10, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
 
       // Boss Health Bar at Top of Canvas
-      const barW = 260, barH = 12;
+      const barW = 270, barH = 12;
       const bx = (canvas.width - barW) / 2, by = 14;
-      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
       ctx.fillRect(bx - 2, by - 2, barW + 4, barH + 4);
       const hpRatio = Math.max(0, boss.hp / boss.maxHp);
       ctx.fillStyle = boss.color;
@@ -1684,7 +1755,6 @@
         if (player.magnetTimer % 15 === 0 || player.magnetTimer === 0) updateStatusPills();
       }
 
-      // Warrior Active Cooldowns
       if (shapeData.equipped === "triangle" && bladeCooldown > 0) {
         bladeCooldown--;
         if (bladeCooldown % 30 === 0 || bladeCooldown === 0) updateStatusPills();
@@ -1694,7 +1764,6 @@
           vajraCooldown--;
           if (vajraCooldown % 30 === 0) updateStatusPills();
         } else {
-          // Vajra Lightning Strike every 14 seconds!
           vajraCooldown = 840;
           lightningFlash = 10;
           shakeTimer = 10;
@@ -1707,9 +1776,9 @@
           });
           obstacles = [];
           if (boss) {
-            boss.hp -= 15;
+            boss.hp -= 18;
             boss.hitFlash = 8;
-            spawnParticles(boss.x + 36, boss.y + 44, "#fde047", 18);
+            spawnParticles(boss.x + 56, boss.y + 56, "#fde047", 18);
             if (boss.hp <= 0) defeatBoss();
           }
           if (cleared > 0) {
@@ -1778,32 +1847,34 @@
 
       const px = player.x + player.w / 2, py = player.y + player.h / 2;
 
-      // Boss Update vs Normal Obstacle Spawning
+      // Boss Update vs Normal Obstacles
       if (boss) {
         if (boss.x > boss.targetX) boss.x -= 2.5;
         boss.phase += 0.05;
         boss.y = boss.baseY + Math.sin(boss.phase) * 26;
         if (boss.hitFlash > 0) boss.hitFlash--;
 
-        // Boss Shoots Fireballs
         boss.attackTimer--;
         if (boss.attackTimer <= 0) {
-          boss.attackTimer = Math.max(68, 115 - boss.level * 6);
-          const lowShot = Math.random() < 0.58;
+          boss.attackTimer = Math.max(60, 108 - boss.level * 6);
+          const lowShot = Math.random() < 0.56;
+          const extraSpeed = boss.weapon === "fire_spear" || boss.weapon === "lightning" ? 3.2 : 2.2;
           bossShots.push({
-            x: boss.x,
-            y: lowShot ? GROUND_Y - 22 : GROUND_Y - 78,
+            weapon: boss.weapon,
+            color: boss.color,
+            x: boss.x + 12,
+            y: lowShot ? GROUND_Y - 22 : GROUND_Y - 82,
             r: 11,
-            vx: speed + 2.2
+            vx: speed + extraSpeed,
+            rot: 0
           });
         }
 
-        // Spawn Attack Orbs for Player to Pick Up
         boss.orbTimer--;
         if (boss.orbTimer <= 0) {
-          boss.orbTimer = 95;
+          boss.orbTimer = 90;
           attackOrbs.push({
-            x: canvas.width - 130,
+            x: canvas.width - 150,
             y: Math.random() < 0.5 ? GROUND_Y - 62 : GROUND_Y - 122,
             r: 14
           });
@@ -1844,10 +1915,14 @@
       const heartInterval = score > 1500 ? 950 : score > 600 ? 780 : 640;
       if (frame % heartInterval === 0) heartPickups.push({ x: canvas.width, y: GROUND_Y - 85 - Math.random() * 65, size: 24 });
 
-      // Update Boss Projectiles, Orbs & Player Slashes
+      // Update Boss Projectiles
       for (let i = bossShots.length - 1; i >= 0; i--) {
         const bs = bossShots[i];
         bs.x -= bs.vx;
+        if (bs.weapon === "club") bs.rot -= 0.25;
+        if (frame % 3 === 0 && (bs.weapon === "fire" || bs.weapon === "fire_spear")) {
+          particles.push({ x: bs.x + 8, y: bs.y, vx: 2, vy: (Math.random() - 0.5) * 2, life: 10, color: "#f97316" });
+        }
         if (Math.hypot(px - bs.x, py - bs.y) < player.w / 2 + bs.r - 2) {
           bossShots.splice(i, 1);
           if (player.invincibleTimer > 0) {
@@ -1860,7 +1935,7 @@
           }
           continue;
         }
-        if (bs.x + bs.r < 0) bossShots.splice(i, 1);
+        if (bs.x + bs.r < -25) bossShots.splice(i, 1);
       }
 
       for (let i = attackOrbs.length - 1; i >= 0; i--) {
@@ -1869,7 +1944,7 @@
         if (Math.hypot(px - orb.x, py - orb.y) < player.w / 2 + orb.r + 6) {
           attackOrbs.splice(i, 1);
           playSound("slash");
-          const dmg = shapeData.equipped === "crown" ? 26 : 18;
+          const dmg = shapeData.equipped === "crown" ? 28 : 20;
           playerShots.push({ x: px + 16, y: py, dmg });
           spawnFloatingText(px, player.y - 14, "⚔️ ဓားလှိုင်းပစ်!", "#38bdf8");
           continue;
@@ -1881,14 +1956,14 @@
         const ps = playerShots[i];
         ps.x += 13;
         if (boss) {
-          const bx = boss.x + 36, by = boss.y + 44;
+          const bx = boss.x + 56, by = boss.y + 56;
           ps.y += (by - ps.y) * 0.14;
-          if (Math.hypot(ps.x - bx, ps.y - by) < 38) {
+          if (Math.hypot(ps.x - bx, ps.y - by) < 46) {
             boss.hp -= ps.dmg;
             boss.hitFlash = 7;
             shakeTimer = 6;
-            spawnParticles(bx - 16, by, "#38bdf8", 14);
-            spawnFloatingText(bx, by - 35, `-${ps.dmg}`, "#fde047");
+            spawnParticles(bx - 20, by, "#38bdf8", 14);
+            spawnFloatingText(bx, by - 45, `-${ps.dmg}`, "#fde047");
             playerShots.splice(i, 1);
             if (boss.hp <= 0) defeatBoss();
             continue;
@@ -1897,7 +1972,6 @@
         if (ps.x > canvas.width + 30) playerShots.splice(i, 1);
       }
 
-      // Jump Pads
       for (let i = jumpPads.length - 1; i >= 0; i--) {
         let jp = jumpPads[i]; jp.x -= speed;
         if (!jp.used && player.x + player.w > jp.x && player.x < jp.x + jp.w && player.y + player.h >= jp.y - 4 && player.y + player.h <= GROUND_Y + 4) {
@@ -1908,7 +1982,6 @@
         if (jp.x + jp.w < 0) jumpPads.splice(i, 1);
       }
 
-      // Obstacles Collision + Blade Striker Skill
       for (let i = obstacles.length - 1; i >= 0; i--) {
         let obs = obstacles[i];
         if (obs.type === "drone") {
@@ -1923,7 +1996,6 @@
         if (player.x + pad < obs.x + obs.w - pad && player.x + player.w - pad > obs.x + pad && player.y + pad < obs.y + obs.h - pad && player.y + player.h - pad > obs.y + pad) {
           if (player.invincibleTimer > 0) {
           } else if (shapeData.equipped === "triangle" && bladeCooldown === 0) {
-            // Blade Striker Skill: Slash obstacle & earn +10 gold!
             bladeCooldown = 480;
             updateStatusPills();
             totalCoins += 10;
@@ -1949,7 +2021,6 @@
         if (obs.x + obs.w < -20) obstacles.splice(i, 1);
       }
 
-      // Coins (with Star Paladin passive aura & Cyber King 2x multiplier)
       let coinGain = UPGRADE_CFG.coins.values[upgrades.coins];
       if (shapeData.equipped === "crown") coinGain *= 2;
 
@@ -2168,14 +2239,12 @@
 
       const px = player.x + player.w / 2, py = player.y + player.h / 2;
 
-      // Magnet or Star Paladin Aura Ring
       if (player.magnetTimer > 0 || shapeData.equipped === "star") {
         ctx.strokeStyle = player.magnetTimer > 0 ? "rgba(56, 189, 248, 0.45)" : "rgba(250, 204, 21, 0.35)";
         ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
         ctx.beginPath(); ctx.arc(px, py, 38 + Math.sin(Date.now() / 100) * 3, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
       }
 
-      // Blade Striker Ready Aura
       if (shapeData.equipped === "triangle" && bladeCooldown === 0) {
         ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
         ctx.lineWidth = 2;
@@ -2199,17 +2268,8 @@
 
       obstacles.forEach(drawObstacle);
       drawBoss();
+      bossShots.forEach(drawBossShot);
 
-      // Boss Fireballs
-      bossShots.forEach(bs => {
-        ctx.fillStyle = "#ef4444"; ctx.shadowBlur = 14; ctx.shadowColor = "#f97316";
-        ctx.beginPath(); ctx.arc(bs.x, bs.y, bs.r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fef08a";
-        ctx.beginPath(); ctx.arc(bs.x - 3, bs.y, bs.r * 0.5, 0, Math.PI * 2); ctx.fill();
-      });
-      ctx.shadowBlur = 0;
-
-      // Attack Orbs & Player Sword Slashes
       attackOrbs.forEach(drawAttackOrb);
       playerShots.forEach(ps => {
         ctx.strokeStyle = "#38bdf8"; ctx.shadowBlur = 14; ctx.shadowColor = "#38bdf8"; ctx.lineWidth = 4;
@@ -2254,7 +2314,6 @@
     updateStatusPills();
     updateHomeUI();
 
-    // Fixed 60 FPS Loop (prevents 90Hz/120Hz phones from running 2x faster)
     let lastFrameTime = 0, accumulator = 0;
     const FIXED_STEP = 1000 / 60;
 

@@ -1348,7 +1348,8 @@
         y: GROUND_Y - 115,
         baseY: GROUND_Y - 115,
         phase: 0,
-        attackTimer: 65,
+        attackTimer: 55,
+        attackAnim: 0,
         orbTimer: 35,
         hitFlash: 0
       };
@@ -1621,13 +1622,14 @@
       ctx.restore();
     }
 
-    // Custom Weapon Visual for Each of the 5 Bosses
+    // Custom Weapon Visual for Each of the 5 Bosses (1.45x Larger & Clearly Visible)
     function drawBossShot(bs) {
       ctx.save();
       ctx.translate(bs.x, bs.y);
       ctx.scale(1.45, 1.45);
 
       if (bs.weapon === "club") {
+        // 1. ပုဂံဘီလူးမင်း — ရွှေဆူးတပ် တင်းပုတ် (Spinning Spiked War Club)
         ctx.rotate(bs.rot || 0);
         ctx.shadowBlur = 14; ctx.shadowColor = "#f97316";
         ctx.fillStyle = "#92400e";
@@ -1642,6 +1644,7 @@
         ctx.moveTo(-2, -16); ctx.lineTo(0, -21); ctx.lineTo(2, -16);
         ctx.fill();
       } else if (bs.weapon === "fire") {
+        // 2. မန္တလေးမီးနဂါး — နဂါးမီးတောက် (Dragon Fireball)
         ctx.shadowBlur = 18; ctx.shadowColor = "#ef4444";
         ctx.fillStyle = "#f97316";
         ctx.beginPath();
@@ -1651,6 +1654,7 @@
         ctx.fillStyle = "#fef08a";
         ctx.beginPath(); ctx.arc(-2, 0, 6, 0, Math.PI * 2); ctx.fill();
       } else if (bs.weapon === "jade_orb") {
+        // 3. ဝါးတောမှော်ဘီလူး — အစိမ်းရောင် စွမ်းအားလုံး (Emerald Magic Energy Orb)
         const pulse = 1 + Math.sin(Date.now() / 70) * 0.15;
         ctx.scale(pulse, pulse);
         ctx.shadowBlur = 18; ctx.shadowColor = "#22c55e";
@@ -1661,6 +1665,7 @@
         ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.stroke();
       } else if (bs.weapon === "fire_spear") {
+        // 4. ပုပ္ပားမီးနတ်ဆိုး — မီးတောက်လှံ (Flaming Spear)
         ctx.shadowBlur = 16; ctx.shadowColor = "#f59e0b";
         ctx.strokeStyle = "#b45309"; ctx.lineWidth = 3.5;
         ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(22, 0); ctx.stroke();
@@ -1673,6 +1678,7 @@
         ctx.moveTo(-20, 0); ctx.lineTo(-12, -3.5); ctx.lineTo(-12, 3.5);
         ctx.closePath(); ctx.fill();
       } else {
+        // 5. စစ်သူကြီး အသုရာမင်း — ရွှေရောင် မိုးကြိုးတန်း (Golden Lightning Bolt)
         ctx.shadowBlur = 18; ctx.shadowColor = "#fde047";
         ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4;
         ctx.beginPath();
@@ -1716,6 +1722,7 @@
         ctx.restore();
       }
 
+      // Boss Health Bar at Top of Canvas
       const barW = 270, barH = 12;
       const bx = (canvas.width - barW) / 2, by = 14;
       ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
@@ -1731,6 +1738,7 @@
       ctx.textAlign = "center";
       ctx.fillText(`${boss.name} (Lv.${boss.level}) — ${Math.ceil(boss.hp)} / ${boss.maxHp}`, canvas.width / 2, by + 24);
     }
+
     // --- 9. Fixed-60-FPS Update Loop ---
     function update() {
       if (!gameRunning || gameOver || isPaused || isModalOpen()) return;
@@ -1843,18 +1851,21 @@
         boss.phase += 0.05;
         boss.y = boss.baseY + Math.sin(boss.phase) * 26;
         if (boss.hitFlash > 0) boss.hitFlash--;
+        if (boss.attackAnim > 0) boss.attackAnim--;
 
         boss.attackTimer--;
         if (boss.attackTimer <= 0) {
-          boss.attackTimer = Math.max(60, 108 - boss.level * 6);
+          boss.attackTimer = Math.max(46, 80 - boss.level * 5);
+          boss.attackAnim = 14;
+          playSound("break");
           const lowShot = Math.random() < 0.56;
-          const extraSpeed = boss.weapon === "fire_spear" || boss.weapon === "lightning" ? 3.2 : 2.2;
+          const extraSpeed = boss.weapon === "fire_spear" || boss.weapon === "lightning" ? 3.5 : 2.5;
           bossShots.push({
             weapon: boss.weapon,
             color: boss.color,
-            x: boss.x + 12,
-            y: lowShot ? GROUND_Y - 22 : GROUND_Y - 82,
-            r: 11,
+            x: boss.x + 10,
+            y: lowShot ? GROUND_Y - 24 : GROUND_Y - 84,
+            r: 14,
             vx: speed + extraSpeed,
             rot: 0
           });
@@ -1862,7 +1873,7 @@
 
         boss.orbTimer--;
         if (boss.orbTimer <= 0) {
-          boss.orbTimer = 90;
+          boss.orbTimer = 85;
           attackOrbs.push({
             x: canvas.width - 150,
             y: Math.random() < 0.5 ? GROUND_Y - 62 : GROUND_Y - 122,
@@ -1925,7 +1936,7 @@
           }
           continue;
         }
-        if (bs.x + bs.r < -25) bossShots.splice(i, 1);
+        if (bs.x + bs.r < -30) bossShots.splice(i, 1);
       }
 
       for (let i = attackOrbs.length - 1; i >= 0; i--) {

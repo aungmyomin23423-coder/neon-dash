@@ -1,4 +1,4 @@
-const CACHE_NAME = "neon-dash-v14";
+const CACHE_NAME = "neon-dash-v15";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,7 +10,12 @@ const ASSETS = [
   "./assassin.png",
   "./paladin.png",
   "./king.png",
-  "./god.png"
+  "./god.png",
+  "./boss1.png",
+  "./boss2.png",
+  "./boss3.png",
+  "./boss4.png",
+  "./boss5.png"
 ];
 
 self.addEventListener("install", (e) => {
@@ -29,16 +34,12 @@ self.addEventListener("activate", (e) => {
   self.clients.claim();
 });
 
-// Online ရှိရင် Update ယူ + သိမ်းမယ်၊ Offline ဆိုရင် သိမ်းထားတာနဲ့ ဖွင့်မယ်
 self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") return;
   e.respondWith(
     fetch(e.request)
       .then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
-        }
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
         return res;
       })
       .catch(() => caches.match(e.request))

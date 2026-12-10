@@ -1,4 +1,4 @@
-const CACHE_NAME = "neon-dash-v12";
+const CACHE_NAME = "neon-dash-v14";
 const ASSETS = [
   "./",
   "./index.html",
